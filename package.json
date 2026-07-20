@@ -12,7 +12,9 @@
   "dependencies": {
     "@mediapipe/camera_utils": "^0.3.1675466862",
     "@mediapipe/face_mesh": "^0.4.1633559619",
+    "@tailwindcss/postcss": "^4.3.3",
     "autoprefixer": "^10.5.2",
+    "axios": "^1.18.1",
     "lucide-react": "^1.23.0",
     "postcss": "^8.5.16",
     "react": "^19.1.0",

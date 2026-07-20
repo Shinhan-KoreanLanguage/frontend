@@ -1,10 +1,21 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
+import { checkServerHealth } from './services/api'
 
 function App() {
   const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    checkServerHealth()
+      .then((data) => {
+        console.log('✅ 백엔드 서버 연결 성공!', data)
+      })
+      .catch((err) => {
+        console.error('❌ 백엔드 서버 연결 실패:', err.message)
+      })
+  }, [])
 
   return (
     <>
@@ -16,13 +27,13 @@ function App() {
           <img src={reactLogo} className="logo react" alt="React logo" />
         </a>
       </div>
-      <h1>Vite + React</h1>
+      <h1>SpeakKorean 프론트엔드</h1>
       <div className="card">
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}
         </button>
         <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
+          개발자 도구(F12) 콘솔을 확인하기
         </p>
       </div>
       <p className="read-the-docs">
