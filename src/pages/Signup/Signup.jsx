@@ -1,42 +1,32 @@
-import { Form, Link } from 'react-router'
-import './Signup.css'
+import SignupForm from '@/pages/Signup/components/SignupForm.jsx'
+import SignupVisual from '@/pages/Signup/components/SignupVisual.jsx'
 
 function Signup() {
   return (
-    <section className="auth-panel signup" aria-labelledby="signup-title">
-      <header className="auth-panel__header">
-        <h1 id="signup-title">회원가입</h1>
-        <p>학습 기록을 저장할 계정을 만드세요.</p>
-      </header>
+    <main className="min-h-screen bg-white text-slate-950">
+      <div
+        className="
+          mx-auto grid min-h-screen w-full max-w-[1240px] items-center
+          gap-12 px-6 py-12
+          lg:grid-cols-[480px_minmax(0,1fr)] lg:gap-20 lg:px-10
+        "
+      >
+        <section aria-labelledby="signup-title" className="w-full">
+          <header className="mb-10">
+            <h1 className="text-3xl font-bold" id="signup-title">
+              환영합니다!
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              회원가입하여 맞춤 학습을 시작하세요.
+            </p>
+          </header>
 
-      <Form className="auth-form" method="post">
-        <label className="auth-form__field">
-          이름
-          <input autoComplete="name" name="name" required type="text" />
-        </label>
-        <label className="auth-form__field">
-          이메일
-          <input autoComplete="email" name="email" required type="email" />
-        </label>
-        <label className="auth-form__field">
-          비밀번호
-          <input
-            autoComplete="new-password"
-            minLength="8"
-            name="password"
-            required
-            type="password"
-          />
-        </label>
-        <button className="auth-form__submit" type="submit">
-          회원가입
-        </button>
-      </Form>
+          <SignupForm />
+        </section>
 
-      <p className="auth-panel__footer">
-        이미 계정이 있나요? <Link to="/login">로그인</Link>
-      </p>
-    </section>
+        <SignupVisual />
+      </div>
+    </main>
   )
 }
 
