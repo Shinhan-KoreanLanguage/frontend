@@ -7,10 +7,12 @@ import Home from '@/pages/Home/Home.jsx'
 import Learning from '@/pages/Learning/Learning.jsx'
 import Login from '@/pages/Login/Login.jsx'
 import NotFound from '@/pages/NotFound/NotFound.jsx'
+import OAuthCallback from '@/pages/OAuthCallback/OAuthCallback.jsx'
 import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
 import Signup from '@/pages/Signup/Signup.jsx'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, signupAction } from './actions.js'
+import { oauthCallbackLoader, protectedRouteLoader } from './loaders.js'
 
 const router = createBrowserRouter([
   {
@@ -31,7 +33,13 @@ const router = createBrowserRouter([
         Component: Signup,
       },
       {
+        loader: oauthCallbackLoader,
+        path: 'oauth/callback/:provider',
+        Component: OAuthCallback,
+      },
+      {
         Component: MainLayout,
+        loader: protectedRouteLoader,
         children: [
           { path: 'home', Component: Home },
           { path: 'learning', Component: Learning },
