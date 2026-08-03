@@ -1,12 +1,7 @@
-import MainLayout from './layouts/MainLayout.jsx'
-import Home from './pages/Home/Home.jsx'
+import { Outlet } from 'react-router'
 
 function App() {
-  return (
-    <MainLayout>
-      <Home />
-    </MainLayout>
-  )
+  return <Outlet />
 }
 
 export default App

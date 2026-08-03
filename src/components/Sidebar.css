@@ -1,3 +1,19 @@
 .sidebar {
-  min-width: 0;
+  padding: 16px 24px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sidebar__link {
+  text-decoration: none;
+}
+
+.sidebar__link--active {
+  font-weight: 600;
+  text-decoration: underline;
 }

@@ -1,0 +1,7 @@
+.not-found {
+  padding: 24px;
+}
+
+.not-found__code {
+  font-weight: 700;
+}
