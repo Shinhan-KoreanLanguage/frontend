@@ -40,7 +40,7 @@ function SocialSignupButtons() {
       {socialProviders.map(({ Icon, iconClassName, label, name, provider }) => (
         <button
           className="
-            flex h-11 min-w-0 items-center justify-center gap-2 rounded-md px-3
+            flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md px-3
             border border-slate-300 bg-white
             text-sm font-medium text-slate-800
             transition hover:bg-slate-50
