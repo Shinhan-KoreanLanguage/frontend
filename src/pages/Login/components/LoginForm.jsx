@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Form, Link, useActionData, useNavigation } from 'react-router'
+import {
+  Form,
+  Link,
+  useActionData,
+  useNavigation,
+  useOutletContext,
+} from 'react-router'
 import FormField from '@/pages/Signup/components/FormField.jsx'
 import SocialSignupButtons from '@/pages/Signup/components/SocialSignupButtons.jsx'
 
@@ -8,6 +14,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const { copy } = useOutletContext()
   const actionData = useActionData()
   const navigation = useNavigation()
   const isSubmitting = navigation.state === 'submitting'
@@ -20,10 +27,10 @@ function LoginForm() {
         <FormField
           autoComplete="email"
           id="login-email"
-          label="이메일"
+          label={copy.common.email}
           name="email"
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="이메일을 입력해주세요."
+          placeholder={copy.common.emailPlaceholder}
           required
           type="email"
           value={email}
@@ -31,10 +38,10 @@ function LoginForm() {
         <FormField
           autoComplete="current-password"
           id="login-password"
-          label="비밀번호"
+          label={copy.common.password}
           name="password"
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="비밀번호를 입력해주세요."
+          placeholder={copy.common.password}
           required
           type="password"
           value={password}
@@ -58,25 +65,25 @@ function LoginForm() {
           disabled={isLoginDisabled}
           type="submit"
         >
-          {isSubmitting ? '로그인 중...' : '로그인'}
+          {isSubmitting ? copy.login.submitting : copy.login.submit}
         </button>
       </Form>
 
       <div className="my-8 flex items-center gap-4" role="separator">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-xs text-slate-500">또는</span>
+        <span className="text-xs text-slate-500">{copy.common.or}</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
       <SocialSignupButtons />
 
       <p className="mt-6 text-center text-sm text-slate-700">
-        계정이 없으신가요?{' '}
+        {copy.login.noAccount}{' '}
         <Link
           className="font-semibold text-blue-600 hover:underline"
           to="/signup"
         >
-          회원가입하러 가기
+          {copy.login.signupLink}
         </Link>
       </p>
     </>

@@ -1,5 +1,6 @@
 import { FaFacebook } from 'react-icons/fa6'
 import { FcGoogle } from 'react-icons/fc'
+import { useOutletContext } from 'react-router'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -8,14 +9,14 @@ const socialProviders = [
     Icon: FcGoogle,
     name: 'Google',
     provider: 'google',
-    label: 'Google로 계속하기',
+    translationKey: 'google',
     iconClassName: '',
   },
   {
     Icon: FaFacebook,
     name: 'Facebook',
     provider: 'facebook',
-    label: 'Facebook으로 계속하기',
+    translationKey: 'facebook',
     iconClassName: 'text-[#1877f2]',
   },
 ]
@@ -35,9 +36,11 @@ function handleSocialLogin(provider) {
 }
 
 function SocialSignupButtons() {
+  const { copy } = useOutletContext()
+
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {socialProviders.map(({ Icon, iconClassName, label, name, provider }) => (
+      {socialProviders.map(({ Icon, iconClassName, name, provider, translationKey }) => (
         <button
           className="
             flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md px-3
@@ -56,7 +59,7 @@ function SocialSignupButtons() {
             focusable="false"
             size={20}
           />
-          <span className="truncate">{label}</span>
+          <span className="truncate">{copy.common[translationKey]}</span>
         </button>
       ))}
     </div>
