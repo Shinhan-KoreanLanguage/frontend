@@ -11,7 +11,7 @@ import OAuthCallback from '@/pages/OAuthCallback/OAuthCallback.jsx'
 import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
 import Signup from '@/pages/Signup/Signup.jsx'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
-import { loginAction, signupAction } from './actions.js'
+import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
   oauthCallbackLoader,
   protectedRouteLoader,
@@ -42,6 +42,10 @@ const router = createBrowserRouter([
         loader: oauthCallbackLoader,
         path: 'oauth/callback/:provider',
         Component: OAuthCallback,
+      },
+      {
+        action: logoutAction,
+        path: 'logout',
       },
       {
         Component: MainLayout,

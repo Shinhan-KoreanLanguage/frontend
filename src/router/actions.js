@@ -1,5 +1,6 @@
 import { data, redirect } from 'react-router'
 import {
+  getAccessToken,
   removeAccessToken,
   setAccessToken,
 } from '@/auth/accessTokenStore.js'
@@ -9,6 +10,33 @@ import {
 } from '@/auth/refreshTokenStorage.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+export async function logoutAction({ request }) {
+  const accessToken = getAccessToken()
+
+  try {
+    if (API_BASE_URL && accessToken) {
+      const logoutUrl = new URL('/api/v1/auth/logout', API_BASE_URL)
+
+      await fetch(logoutUrl, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        signal: request.signal,
+      })
+    }
+  } catch {
+    // 로컬 토큰은 서버 연결 여부와 관계없이 제거합니다.
+  } finally {
+    removeAccessToken()
+    removeRefreshToken()
+  }
+
+  return redirect('/login')
+}
 
 export async function loginAction({ request }) {
   if (!API_BASE_URL) {

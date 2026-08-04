@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Form, Link } from 'react-router'
 import './Header.css'
 
 function Header() {
@@ -7,9 +7,11 @@ function Header() {
       <Link className="header__brand" to="/home">
         Home
       </Link>
-      <Link className="header__logout" to="/login">
-        로그아웃
-      </Link>
+      <Form action="/logout" method="post">
+        <button className="header__logout" type="submit">
+          로그아웃
+        </button>
+      </Form>
     </header>
   )
 }
