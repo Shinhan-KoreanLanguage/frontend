@@ -12,7 +12,11 @@ import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
 import Signup from '@/pages/Signup/Signup.jsx'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, signupAction } from './actions.js'
-import { oauthCallbackLoader, protectedRouteLoader } from './loaders.js'
+import {
+  oauthCallbackLoader,
+  protectedRouteLoader,
+  publicOnlyLoader,
+} from './loaders.js'
 
 const router = createBrowserRouter([
   {
@@ -24,11 +28,13 @@ const router = createBrowserRouter([
       },
       {
         action: loginAction,
+        loader: publicOnlyLoader,
         path: 'login',
         Component: Login,
       },
       {
         action: signupAction,
+        loader: publicOnlyLoader,
         path: 'signup',
         Component: Signup,
       },

@@ -134,6 +134,23 @@ export function oauthCallbackLoader({ params, request }) {
   }
 }
 
+export async function publicOnlyLoader() {
+  if (getAccessToken()) {
+    return redirect('/home')
+  }
+
+  if (!getRefreshToken()) {
+    return null
+  }
+
+  try {
+    await reissueTokens()
+    return redirect('/home')
+  } catch {
+    return null
+  }
+}
+
 export async function protectedRouteLoader() {
   if (getAccessToken()) {
     return null
