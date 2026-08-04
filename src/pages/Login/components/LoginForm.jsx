@@ -1,11 +1,18 @@
+import { useState } from 'react'
 import { Form, Link, useActionData, useNavigation } from 'react-router'
 import FormField from '@/pages/Signup/components/FormField.jsx'
 import SocialSignupButtons from '@/pages/Signup/components/SocialSignupButtons.jsx'
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 function LoginForm() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const actionData = useActionData()
   const navigation = useNavigation()
   const isSubmitting = navigation.state === 'submitting'
+  const isEmailValid = EMAIL_PATTERN.test(email)
+  const isLoginDisabled = !isEmailValid || !password || isSubmitting
 
   return (
     <>
@@ -15,18 +22,22 @@ function LoginForm() {
           id="login-email"
           label="이메일"
           name="email"
+          onChange={(event) => setEmail(event.target.value)}
           placeholder="이메일을 입력해주세요."
           required
           type="email"
+          value={email}
         />
         <FormField
           autoComplete="current-password"
           id="login-password"
           label="비밀번호"
           name="password"
+          onChange={(event) => setPassword(event.target.value)}
           placeholder="비밀번호를 입력해주세요."
           required
           type="password"
+          value={password}
         />
 
         {actionData?.errorMessage && (
@@ -44,7 +55,7 @@ function LoginForm() {
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600
           "
           aria-busy={isSubmitting}
-          disabled={isSubmitting}
+          disabled={isLoginDisabled}
           type="submit"
         >
           {isSubmitting ? '로그인 중...' : '로그인'}
