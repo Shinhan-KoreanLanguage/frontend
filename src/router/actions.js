@@ -148,6 +148,7 @@ export async function signupAction({ request }) {
       },
       body: JSON.stringify({
         email: formData.get('email'),
+        nativeLanguage: formData.get('nativeLanguage'),
         nickname: formData.get('nickname'),
         password: formData.get('password'),
       }),

@@ -11,7 +11,7 @@ function SignupForm() {
 
   return (
     <>
-      <Form className="grid gap-6" method="post">
+      <Form className="grid gap-6" id="signup-form" method="post">
         <FormField
           autoComplete="nickname"
           id="signup-nickname"
