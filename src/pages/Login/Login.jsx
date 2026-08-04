@@ -1,37 +1,38 @@
-import { Form, Link } from 'react-router'
-import './Login.css'
+import { useOutletContext } from 'react-router'
+import LanguageSelector from '@/components/LanguageSelector.jsx'
+import LoginForm from '@/pages/Login/components/LoginForm.jsx'
+import SignupVisual from '@/pages/Signup/components/SignupVisual.jsx'
 
 function Login() {
+  const { copy } = useOutletContext()
+
   return (
-    <section className="auth-panel login" aria-labelledby="login-title">
-      <header className="auth-panel__header">
-        <h1 id="login-title">로그인</h1>
-        <p>학습을 계속하려면 계정으로 로그인하세요.</p>
-      </header>
+    <main className="relative min-h-screen bg-white text-slate-950">
+      <LanguageSelector />
 
-      <Form className="auth-form" method="post">
-        <label className="auth-form__field">
-          이메일
-          <input autoComplete="email" name="email" required type="email" />
-        </label>
-        <label className="auth-form__field">
-          비밀번호
-          <input
-            autoComplete="current-password"
-            name="password"
-            required
-            type="password"
-          />
-        </label>
-        <button className="auth-form__submit" type="submit">
-          로그인
-        </button>
-      </Form>
+      <div
+        className="
+          mx-auto grid min-h-screen w-full max-w-[1240px] items-center
+          gap-12 px-6 py-12
+          lg:grid-cols-[480px_minmax(0,1fr)] lg:gap-20 lg:px-10
+        "
+      >
+        <section aria-labelledby="login-title" className="w-full">
+          <header className="mb-10">
+            <h1 className="text-3xl font-bold" id="login-title">
+              {copy.common.welcome}
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              {copy.login.subtitle}
+            </p>
+          </header>
 
-      <p className="auth-panel__footer">
-        계정이 없나요? <Link to="/signup">회원가입</Link>
-      </p>
-    </section>
+          <LoginForm />
+        </section>
+
+        <SignupVisual />
+      </div>
+    </main>
   )
 }
 
