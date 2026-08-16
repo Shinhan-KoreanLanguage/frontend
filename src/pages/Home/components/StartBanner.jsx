@@ -1,15 +1,15 @@
 import { Link } from 'react-router'
 
-function StartBanner() {
+function StartBanner({ copy }) {
   return (
     <section className="flex min-h-[300px] min-w-0 flex-1 flex-col justify-between rounded-[16px] border border-[#D9D9D9] bg-[#EBF3FE] p-6 sm:min-h-[360px] sm:p-8">
       <div className="mt-2 space-y-3">
         <h2 className="text-3xl font-bold text-gray-900 leading-tight">
-          오늘도 한국어 발음<br />
-          학습을 시작해 볼까요?
+          {copy.titleLine1}<br />
+          {copy.titleLine2}
         </h2>
         <p className="text-gray-500 text-sm">
-          꾸준한 연습이 정확한 발음의 시작입니다.
+          {copy.description}
         </p>
       </div>
       <div>
@@ -17,7 +17,7 @@ function StartBanner() {
           className="inline-flex items-center gap-2 rounded-xl bg-[#2B6DFD] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           to="/learning/words"
         >
-          <span>학습 시작하기</span>
+          <span>{copy.action}</span>
           <span aria-hidden="true">→</span>
         </Link>
       </div>

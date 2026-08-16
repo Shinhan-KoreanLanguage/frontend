@@ -1,5 +1,6 @@
 import MainLayout from '@/layouts/MainLayout.jsx'
 import { HomeContent } from './Home.jsx'
+import useHomeCopy from './useHomeCopy.js'
 
 const HOME_PREVIEW_DATA = {
   attendanceCount: 12,
@@ -10,19 +11,21 @@ const HOME_PREVIEW_DATA = {
   },
 }
 
-const PREVIEW_NICKNAME = '미리보기 사용자'
-
 export function HomePreviewLayout() {
+  const copy = useHomeCopy()
+
   return (
     <MainLayout
       homePath="/home-preview"
-      userNickname={PREVIEW_NICKNAME}
+      userNickname={copy.previewNickname}
     />
   )
 }
 
 function HomePreview() {
-  return <HomeContent {...HOME_PREVIEW_DATA} />
+  const copy = useHomeCopy()
+
+  return <HomeContent {...HOME_PREVIEW_DATA} copy={copy} />
 }
 
 export default HomePreview

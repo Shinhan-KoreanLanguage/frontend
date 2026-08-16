@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-function CategoryGrid({ categories }) {
+function CategoryGrid({ categories, copy }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {categories.map((item) => {
@@ -10,27 +10,27 @@ function CategoryGrid({ categories }) {
           : { to: item.path }
 
         return (
-        <CardElement
-          aria-label={item.isReady === false ? `${item.title} (준비 중)` : undefined}
-          className={`category-card group flex h-[208px] flex-col items-center justify-between rounded-[16px] border border-gray-100 bg-white p-4 text-center shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600${item.isReady === false ? ' category-card--disabled' : ''}`}
-          key={item.path}
-          {...navigationProps}
-        >
-          <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-blue-50 text-xl text-blue-500 transition-colors group-hover:bg-blue-500 group-hover:text-white">
-            {item.icon}
-          </span>
-          <span className="space-y-1">
-            <span className="block text-sm font-bold text-gray-800">
-              {item.title}
+          <CardElement
+            aria-label={item.isReady === false ? copy.readyAria(item.title) : undefined}
+            className={`category-card group flex h-[208px] flex-col items-center justify-between rounded-[16px] border border-gray-100 bg-white p-4 text-center shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600${item.isReady === false ? ' category-card--disabled' : ''}`}
+            key={item.path}
+            {...navigationProps}
+          >
+            <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-blue-50 text-xl text-blue-500 transition-colors group-hover:bg-blue-500 group-hover:text-white">
+              {item.icon}
             </span>
-            <span className="block text-[11px] leading-tight text-gray-400">
-              {item.description}
+            <span className="space-y-1">
+              <span className="block text-sm font-bold text-gray-800">
+                {item.title}
+              </span>
+              <span className="block text-[11px] leading-tight text-gray-400">
+                {item.description}
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true" className="text-sm font-semibold text-blue-500 transition-transform group-hover:translate-x-1">
-            {item.isReady === false ? '준비 중' : '→'}
-          </span>
-        </CardElement>
+            <span aria-hidden="true" className="text-sm font-semibold text-blue-500 transition-transform group-hover:translate-x-1">
+              {item.isReady === false ? copy.ready : '→'}
+            </span>
+          </CardElement>
         )
       })}
     </div>
