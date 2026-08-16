@@ -5,6 +5,7 @@ import {
   DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
 } from '@/localization/authTranslations.js'
+import { mypageTranslations } from '@/localization/mypageTranslations.js'
 
 function getInitialLanguage() {
   try {
@@ -22,7 +23,10 @@ function getInitialLanguage() {
 
 function App() {
   const [language, setLanguage] = useState(getInitialLanguage)
-  const copy = authTranslations[language]
+  const copy = {
+    ...authTranslations[language],
+    mypage: mypageTranslations[language],
+  }
 
   useEffect(() => {
     document.documentElement.lang = language === 'KR' ? 'ko' : 'en'
