@@ -1,32 +1,7 @@
 .main-layout {
-  height: 100vh;
-  min-height: 0;
-  background-color: #f8fafc;
-  display: flex;
-  flex-direction: column;
+  min-height: 100vh;
 }
 
-.layout-body {
-  display: flex;
-  flex: 1;
+.main-layout__body {
   min-width: 0;
-  min-height: 0;
-}
-
-.layout-content {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  padding: 20px 24px;
-  overflow-y: auto;
-}
-
-@media (max-width: 768px) {
-  .layout-body {
-    flex-direction: column;
-  }
-
-  .layout-content {
-    padding: 20px 16px;
-  }
 }

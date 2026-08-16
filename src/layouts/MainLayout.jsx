@@ -3,17 +3,13 @@ import Header from '@/components/Header.jsx'
 import Sidebar from '@/components/Sidebar.jsx'
 import './MainLayout.css'
 
-function MainLayout({ homePath, userNickname }) {
+function MainLayout() {
   return (
     <div className="main-layout">
-      <Header homePath={homePath} userNickname={userNickname} />
-
-      <div className="layout-body">
+      <Header />
+      <div className="main-layout__body">
         <Sidebar />
-
-        <main className="layout-content">
-          <Outlet />
-        </main>
+        <Outlet />
       </div>
     </div>
   )

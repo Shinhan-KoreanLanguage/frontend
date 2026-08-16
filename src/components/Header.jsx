@@ -1,42 +1,17 @@
-import { Link } from 'react-router'
+import { Form, Link } from 'react-router'
 import './Header.css'
 
-function Header({ homePath = '/home', userNickname: nickname }) {
-  const userNickname = nickname ?? localStorage.getItem('nickname') ?? '사용자'
-
-  const handleGuideClick = () => {
-    alert('학습 가이드 페이지 준비 중입니다.')
-  }
-
-  const handleProfileClick = () => {
-    alert('마이페이지 준비 중입니다.')
-  }
-
+function Header() {
   return (
-    <header className="app-header">
-      <Link className="header-brand" to={homePath}>
-        <span aria-hidden="true" className="brand-logo-icon">💬</span>
-        <span className="brand-title">SpeakKorean</span>
+    <header className="header">
+      <Link className="header__brand" to="/home">
+        Home
       </Link>
-
-      <div className="header-right">
-        <button
-          className="guide-btn"
-          onClick={handleGuideClick}
-          type="button"
-        >
-          학습 가이드
+      <Form action="/logout" method="post">
+        <button className="header__logout" type="submit">
+          로그아웃
         </button>
-
-        <button
-          className="user-profile"
-          onClick={handleProfileClick}
-          type="button"
-        >
-          <span aria-hidden="true" className="profile-avatar">👤</span>
-          <span className="user-name">{userNickname} 님</span>
-        </button>
-      </div>
+      </Form>
     </header>
   )
 }
