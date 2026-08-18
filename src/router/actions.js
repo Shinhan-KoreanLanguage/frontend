@@ -1,13 +1,6 @@
 import { data, redirect } from 'react-router'
-import {
-  getAccessToken,
-  removeAccessToken,
-  setAccessToken,
-} from '@/auth/accessTokenStore.js'
-import {
-  removeRefreshToken,
-  setRefreshToken,
-} from '@/auth/refreshTokenStorage.js'
+import { getAccessToken } from '@/auth/accessTokenStore.js'
+import { clearAuthTokens, setAuthTokens } from '@/auth/authSession.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -31,8 +24,7 @@ export async function logoutAction({ request }) {
   } catch {
     // 로컬 토큰은 서버 연결 여부와 관계없이 제거합니다.
   } finally {
-    removeAccessToken()
-    removeRefreshToken()
+    clearAuthTokens()
   }
 
   return redirect('/login')
@@ -103,12 +95,8 @@ export async function loginAction({ request }) {
   }
 
   try {
-    setRefreshToken(refreshToken)
-    setAccessToken(accessToken)
+    setAuthTokens({ accessToken, refreshToken })
   } catch {
-    removeAccessToken()
-    removeRefreshToken()
-
     return data(
       { errorMessage: '로그인 정보를 저장할 수 없습니다.' },
       { status: 500 },

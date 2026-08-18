@@ -1,12 +1,6 @@
-import {
-  removeAccessToken,
-  setAccessToken,
-} from './accessTokenStore.js'
-import {
-  getRefreshToken,
-  removeRefreshToken,
-  setRefreshToken,
-} from './refreshTokenStorage.js'
+import { removeAccessToken } from './accessTokenStore.js'
+import { clearAuthTokens, setAuthTokens } from './authSession.js'
+import { getRefreshToken } from './refreshTokenStorage.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -44,8 +38,7 @@ async function requestNewTokens() {
   const responseBody = await response.json().catch(() => null)
 
   if (!response.ok || responseBody?.success === false) {
-    removeAccessToken()
-    removeRefreshToken()
+    clearAuthTokens()
 
     throw new Error(
       responseBody?.error?.message ?? '로그인 갱신에 실패했습니다.',
@@ -61,17 +54,16 @@ async function requestNewTokens() {
     typeof nextRefreshToken !== 'string' ||
     nextRefreshToken.length === 0
   ) {
-    removeAccessToken()
-    removeRefreshToken()
+    clearAuthTokens()
     throw new Error('토큰 재발급 응답이 올바르지 않습니다.')
   }
 
   try {
-    setRefreshToken(nextRefreshToken)
-    setAccessToken(nextAccessToken)
+    setAuthTokens({
+      accessToken: nextAccessToken,
+      refreshToken: nextRefreshToken,
+    })
   } catch {
-    removeAccessToken()
-    removeRefreshToken()
     throw new Error('갱신된 로그인 정보를 저장할 수 없습니다.')
   }
 
