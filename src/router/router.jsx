@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import App from '@/App.jsx'
 import MainLayout from '@/layouts/MainLayout.jsx'
+import AdminHome from '@/pages/AdminHome/AdminHome.jsx'
 import CultureLearning from '@/pages/CultureLearning/CultureLearning.jsx'
 import Game from '@/pages/Game/Game.jsx'
 import Home from '@/pages/Home/Home.jsx'
@@ -14,6 +15,7 @@ import Signup from '@/pages/Signup/Signup.jsx'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
+  adminRouteLoader,
   oauthCallbackLoader,
   protectedRouteLoader,
   publicOnlyLoader,
@@ -57,6 +59,11 @@ const router = createBrowserRouter([
         Component: MainLayout,
         loader: protectedRouteLoader,
         children: [
+          {
+            loader: adminRouteLoader,
+            path: 'admin',
+            Component: AdminHome,
+          },
           { path: 'home', Component: Home },
           { path: 'learning', Component: Learning },
           { path: 'learning/words', Component: WordLearning },

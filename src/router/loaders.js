@@ -183,3 +183,17 @@ export async function roleRedirectLoader({ request }) {
     return handleCurrentUserError(error)
   }
 }
+
+export async function adminRouteLoader({ request }) {
+  try {
+    const user = await getCurrentUser({ signal: request.signal })
+
+    if (user.role !== 'ADMIN') {
+      return redirect('/home')
+    }
+
+    return user
+  } catch (error) {
+    return handleCurrentUserError(error)
+  }
+}
