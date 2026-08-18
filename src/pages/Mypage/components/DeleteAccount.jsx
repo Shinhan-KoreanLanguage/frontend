@@ -29,7 +29,7 @@ function DeleteAccount({ copy }) {
   }, [isConfirmModalOpen])
 
   const handleDeleteAccount = () => {
-    console.log('회원 탈퇴 확인')
+    // TODO: 공통 인증 함수 반영 후 회원 탈퇴 API 연동
     closeConfirmModal()
   }
 

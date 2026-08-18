@@ -80,7 +80,7 @@ function PasswordForm({ copy, onCancel }) {
     }
 
     setErrors(INITIAL_ERRORS)
-    console.log('비밀번호 변경 요청')
+    // TODO: 공통 인증 함수 반영 후 비밀번호 변경 API 연동
   }
   const handleCancel = () => {
     setValues(INITIAL_VALUES)

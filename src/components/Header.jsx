@@ -24,10 +24,7 @@ function Header({ homePath = '/home', userNickname: nickname }) {
           학습 가이드
         </button>
 
-        <Link
-          className="user-profile"
-          to="/mypage"
-        >
+        <Link className="user-profile" to="/mypage">
           <span aria-hidden="true" className="profile-avatar">👤</span>
           <span className="user-name">{userNickname} 님</span>
         </Link>

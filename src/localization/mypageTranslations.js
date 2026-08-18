@@ -54,10 +54,10 @@ export const mypageTranslations = {
     language: {
       selectionAria: '모국어 선택',
       options: [
-        { label: 'English', value: 'English' },
-        { label: '日本語', value: '日本語' },
-        { label: '中文（简体）', value: '中文（简体）' },
-        { label: '한국어', value: '한국어' },
+        { label: '한국어', value: 'KR' },
+        { label: 'English', value: 'EN' },
+        { label: '日本語', value: 'JP' },
+        { label: '中文', value: 'CN' },
       ],
     },
     deleteAccount: {
@@ -128,10 +128,10 @@ export const mypageTranslations = {
     language: {
       selectionAria: 'Select native language',
       options: [
-        { label: 'English', value: 'English' },
-        { label: 'Japanese', value: '日本語' },
-        { label: 'Chinese (Simplified)', value: '中文（简体）' },
-        { label: 'Korean', value: '한국어' },
+        { label: '한국어', value: 'KR' },
+        { label: 'English', value: 'EN' },
+        { label: '日本語', value: 'JP' },
+        { label: '中文', value: 'CN' },
       ],
     },
     deleteAccount: {

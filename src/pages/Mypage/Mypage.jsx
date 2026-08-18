@@ -11,7 +11,8 @@ import './Mypage.css'
 const MOCK_USER = {
   nickname: '홍길동',
   avatar: '👩‍🎓',
-  nativeLanguage: '中文（简体）',
+  nativeLanguage: 'CN',
+  profileImageUrl: null,
 }
 
 const DEFAULT_AVATARS = [
@@ -27,9 +28,12 @@ function Mypage() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
   const [nickname, setNickname] = useState(MOCK_USER.nickname)
   const [nativeLanguage, setNativeLanguage] = useState(MOCK_USER.nativeLanguage)
-  const [selectedProfileImageId, setSelectedProfileImageId] = useState(DEFAULT_AVATARS[0].id)
+  const [selectedProfileImageId, setSelectedProfileImageId] = useState(
+    MOCK_USER.profileImageUrl ? 'uploaded' : DEFAULT_AVATARS[0].id,
+  )
   const [profileImage, setProfileImage] = useState(null)
   const [profileImagePreviewUrl, setProfileImagePreviewUrl] = useState(null)
+  const [profileImageUrl, setProfileImageUrl] = useState(MOCK_USER.profileImageUrl)
   const avatarButtonRef = useRef(null)
 
   const selectedProfileImage = DEFAULT_AVATARS.find(({ id }) => id === selectedProfileImageId)
@@ -48,9 +52,10 @@ function Mypage() {
   }
 
   const handleProfileImageSubmit = (nextProfileImage) => {
-    console.log('프로필 사진 변경', nextProfileImage)
+    // TODO: 공통 인증 함수 반영 후 프로필 이미지 업로드 API 연동
     setProfileImage(nextProfileImage)
     setProfileImagePreviewUrl(URL.createObjectURL(nextProfileImage))
+    setProfileImageUrl(null)
     setSelectedProfileImageId('uploaded')
   }
 
@@ -74,6 +79,7 @@ function Mypage() {
         onOpenModal={() => setIsProfileModalOpen(true)}
         profileImage={profileImage}
         profileImagePreviewUrl={profileImagePreviewUrl}
+        profileImageUrl={profileImageUrl}
         selectedProfileImage={selectedProfileImage}
         selectedProfileImageId={selectedProfileImageId}
         copy={copy.profile}

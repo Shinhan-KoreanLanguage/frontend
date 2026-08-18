@@ -1,15 +1,15 @@
 .app-header {
-  flex-shrink: 0;
-  height: 64px;
-  background-color: #ffffff;
-  border-bottom: 1px solid #f1f5f9;
+  position: sticky;
+  z-index: 50;
+  top: 0;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
+  height: 64px;
   padding: 0 32px;
-  position: sticky;
-  top: 0;
-  z-index: 50;
+  border-bottom: 1px solid #f1f5f9;
+  background-color: #ffffff;
 }
 
 .header-brand {
@@ -28,21 +28,21 @@
 }
 
 .brand-logo-icon {
-  width: 32px;
-  height: 32px;
-  background-color: #3b82f6;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #3b82f6;
   color: white;
   font-size: 16px;
 }
 
 .brand-title {
+  color: #1e3a8a;
   font-size: 20px;
   font-weight: 800;
-  color: #1e3a8a;
   letter-spacing: -0.5px;
 }
 
@@ -53,11 +53,11 @@
 }
 
 .guide-btn {
-  background: none;
   border: none;
+  background: none;
+  color: #475569;
   font-size: 14px;
   font-weight: 600;
-  color: #475569;
   cursor: pointer;
 }
 
@@ -73,21 +73,21 @@
 }
 
 .profile-avatar {
-  width: 36px;
-  height: 36px;
-  background-color: #2563eb;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #2563eb;
   color: white;
   font-size: 16px;
 }
 
 .user-name {
+  color: #1e293b;
   font-size: 14px;
   font-weight: 700;
-  color: #1e293b;
 }
 
 @media (max-width: 640px) {

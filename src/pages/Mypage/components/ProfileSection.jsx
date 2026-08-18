@@ -9,6 +9,7 @@ function ProfileSection({
   onOpenModal,
   profileImage,
   profileImagePreviewUrl,
+  profileImageUrl,
   selectedProfileImage,
   selectedProfileImageId,
 }) {
@@ -42,7 +43,7 @@ function ProfileSection({
       return
     }
 
-    console.log('닉네임 변경', trimmedNickname)
+    // TODO: 공통 인증 함수 반영 후 닉네임 수정 API 연동
     onNicknameChange(trimmedNickname)
     setNicknameDraft(trimmedNickname)
     setNicknameError('')
@@ -59,8 +60,13 @@ function ProfileSection({
         ref={avatarButtonRef}
         type="button"
       >
-        {selectedProfileImageId === 'uploaded' && profileImage && profileImagePreviewUrl ? (
-          <img alt={copy.uploadedPreviewAlt} src={profileImagePreviewUrl} />
+        {selectedProfileImageId === 'uploaded' && (
+          (profileImage && profileImagePreviewUrl) || profileImageUrl
+        ) ? (
+          <img
+            alt={copy.uploadedPreviewAlt}
+            src={profileImagePreviewUrl ?? profileImageUrl}
+          />
         ) : (
           <span aria-hidden="true">{selectedProfileImage?.symbol ?? fallbackAvatar}</span>
         )}

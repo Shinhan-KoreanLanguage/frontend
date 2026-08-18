@@ -1,6 +1,6 @@
 function LanguageSelector({ copy, nativeLanguage, onNativeLanguageChange }) {
   const handleLanguageSubmit = (nextNativeLanguage) => {
-    console.log('모국어 변경', nextNativeLanguage)
+    // TODO: 공통 인증 함수 반영 후 모국어 수정 API 연동
     onNativeLanguageChange(nextNativeLanguage)
   }
 
