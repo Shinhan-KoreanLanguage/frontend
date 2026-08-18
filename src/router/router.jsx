@@ -48,13 +48,6 @@ const router = createBrowserRouter([
         action: logoutAction,
         path: 'logout',
       },
-      // TODO: MyPage UI 확인용 임시 경로입니다. 실제 MyPage 연결 후 이 라우트를 삭제하세요.
-      {
-        Component: MainLayout,
-        children: [
-          { path: 'mypage-preview', Component: Mypage },
-        ],
-      },
       {
         Component: MainLayout,
         loader: protectedRouteLoader,
