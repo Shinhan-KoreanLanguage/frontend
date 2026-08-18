@@ -1,15 +1,21 @@
-import { Outlet } from 'react-router'
+import { Outlet, useOutletContext } from 'react-router'
 import Header from '@/components/Header.jsx'
 import Sidebar from '@/components/Sidebar.jsx'
 import './MainLayout.css'
 
-function MainLayout() {
+function MainLayout({ homePath, userNickname }) {
+  const appContext = useOutletContext()
+
   return (
     <div className="main-layout">
-      <Header />
-      <div className="main-layout__body">
+      <Header homePath={homePath} userNickname={userNickname} />
+
+      <div className="layout-body">
         <Sidebar />
-        <Outlet />
+
+        <main className="layout-content">
+          <Outlet context={appContext} />
+        </main>
       </div>
     </div>
   )

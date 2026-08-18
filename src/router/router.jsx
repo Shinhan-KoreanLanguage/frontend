@@ -6,6 +6,7 @@ import Game from '@/pages/Game/Game.jsx'
 import Home from '@/pages/Home/Home.jsx'
 import Learning from '@/pages/Learning/Learning.jsx'
 import Login from '@/pages/Login/Login.jsx'
+import Mypage from '@/pages/Mypage/Mypage.jsx'
 import NotFound from '@/pages/NotFound/NotFound.jsx'
 import OAuthCallback from '@/pages/OAuthCallback/OAuthCallback.jsx'
 import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
@@ -47,6 +48,13 @@ const router = createBrowserRouter([
         action: logoutAction,
         path: 'logout',
       },
+      // TODO: MyPage UI 확인용 임시 경로입니다. 실제 MyPage 연결 후 이 라우트를 삭제하세요.
+      {
+        Component: MainLayout,
+        children: [
+          { path: 'mypage-preview', Component: Mypage },
+        ],
+      },
       {
         Component: MainLayout,
         loader: protectedRouteLoader,
@@ -57,6 +65,7 @@ const router = createBrowserRouter([
           { path: 'learning/sentences', Component: SentenceLearning },
           { path: 'learning/culture', Component: CultureLearning },
           { path: 'game', Component: Game },
+          { path: 'mypage', Component: Mypage },
         ],
       },
       {

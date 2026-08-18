@@ -1,15 +1,8 @@
 import { redirect } from 'react-router'
-import {
-  getAccessToken,
-  removeAccessToken,
-  setAccessToken,
-} from '@/auth/accessTokenStore.js'
+import { getAccessToken } from '@/auth/accessTokenStore.js'
+import { setAuthTokens } from '@/auth/authSession.js'
 import { reissueTokens } from '@/auth/reissueTokens.js'
-import {
-  getRefreshToken,
-  removeRefreshToken,
-  setRefreshToken,
-} from '@/auth/refreshTokenStorage.js'
+import { getRefreshToken } from '@/auth/refreshTokenStorage.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 const supportedProviders = new Set(['google', 'facebook'])
@@ -82,12 +75,8 @@ async function exchangeSocialLoginCode(provider, code, signal) {
     }
 
     try {
-      setRefreshToken(refreshToken)
-      setAccessToken(accessToken)
+      setAuthTokens({ accessToken, refreshToken })
     } catch {
-      removeAccessToken()
-      removeRefreshToken()
-
       return {
         errorMessage: '로그인 정보를 저장할 수 없습니다.',
         status: 'error',
