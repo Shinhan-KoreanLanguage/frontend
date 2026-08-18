@@ -17,6 +17,7 @@ import {
   oauthCallbackLoader,
   protectedRouteLoader,
   publicOnlyLoader,
+  roleRedirectLoader,
 } from './loaders.js'
 
 const router = createBrowserRouter([
@@ -47,6 +48,10 @@ const router = createBrowserRouter([
       {
         action: logoutAction,
         path: 'logout',
+      },
+      {
+        loader: roleRedirectLoader,
+        path: 'dashboard',
       },
       {
         Component: MainLayout,

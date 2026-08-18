@@ -98,7 +98,7 @@ export async function loginAction({ request }) {
     )
   }
 
-  return redirect('/home')
+  return redirect('/dashboard')
 }
 
 export async function signupAction({ request }) {
