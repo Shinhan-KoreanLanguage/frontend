@@ -1,23 +1,18 @@
 import { data, redirect } from 'react-router'
+import { apiClient } from '@/api/apiClient.js'
 import { getAccessToken } from '@/auth/accessTokenStore.js'
 import { clearAuthTokens, setAuthTokens } from '@/auth/authSession.js'
+import { getRefreshToken } from '@/auth/refreshTokenStorage.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 export async function logoutAction({ request }) {
-  const accessToken = getAccessToken()
+  const hasAuthSession = getAccessToken() || getRefreshToken()
 
   try {
-    if (API_BASE_URL && accessToken) {
-      const logoutUrl = new URL('/api/v1/auth/logout', API_BASE_URL)
-
-      await fetch(logoutUrl, {
+    if (hasAuthSession) {
+      await apiClient('/api/v1/auth/logout', {
         method: 'POST',
-        credentials: 'include',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
         signal: request.signal,
       })
     }
