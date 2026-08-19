@@ -1,22 +1,106 @@
-.header {
+.app-header {
+  position: sticky;
+  z-index: 50;
+  top: 0;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
-  border-bottom: 1px solid #dddddd;
+  height: 64px;
+  padding: 0 32px;
+  border-bottom: 1px solid #f1f5f9;
+  background-color: #ffffff;
 }
 
-.header__brand {
-  font-weight: 700;
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
 }
 
-.header__logout {
+.header-brand:focus-visible,
+.guide-btn:focus-visible,
+.user-profile:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.brand-logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+  color: white;
+  font-size: 16px;
+}
+
+.brand-title {
+  color: #1e3a8a;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.guide-btn {
+  border: none;
+  background: none;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
-  font: inherit;
   cursor: pointer;
   text-decoration: none;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #2563eb;
+  color: white;
+  font-size: 16px;
+}
+
+.user-name {
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 0 16px;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .brand-title,
+  .user-name {
+    display: none;
+  }
 }

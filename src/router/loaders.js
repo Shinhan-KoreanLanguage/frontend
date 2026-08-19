@@ -1,18 +1,28 @@
 import { redirect } from 'react-router'
-import {
-  getAccessToken,
-  removeAccessToken,
-  setAccessToken,
-} from '@/auth/accessTokenStore.js'
+import { getCurrentUser, UserApiError } from '@/api/userApi.js'
+import { getAccessToken } from '@/auth/accessTokenStore.js'
+import { clearAuthTokens, setAuthTokens } from '@/auth/authSession.js'
 import { reissueTokens } from '@/auth/reissueTokens.js'
-import {
-  getRefreshToken,
-  removeRefreshToken,
-  setRefreshToken,
-} from '@/auth/refreshTokenStorage.js'
+import { getRefreshToken } from '@/auth/refreshTokenStorage.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 const supportedProviders = new Set(['google', 'facebook'])
+
+function handleCurrentUserError(error) {
+  if (error instanceof Error && error.name === 'AbortError') {
+    throw error
+  }
+
+  if (
+    error instanceof UserApiError &&
+    (error.status === 401 || error.status === 404)
+  ) {
+    clearAuthTokens()
+    return redirect('/login')
+  }
+
+  throw error
+}
 
 function getCallbackError({
   code,
@@ -82,12 +92,8 @@ async function exchangeSocialLoginCode(provider, code, signal) {
     }
 
     try {
-      setRefreshToken(refreshToken)
-      setAccessToken(accessToken)
+      setAuthTokens({ accessToken, refreshToken })
     } catch {
-      removeAccessToken()
-      removeRefreshToken()
-
       return {
         errorMessage: '로그인 정보를 저장할 수 없습니다.',
         status: 'error',
@@ -136,7 +142,7 @@ export function oauthCallbackLoader({ params, request }) {
 
 export async function publicOnlyLoader() {
   if (getAccessToken()) {
-    return redirect('/home')
+    return redirect('/dashboard')
   }
 
   if (!getRefreshToken()) {
@@ -145,7 +151,7 @@ export async function publicOnlyLoader() {
 
   try {
     await reissueTokens()
-    return redirect('/home')
+    return redirect('/dashboard')
   } catch {
     return null
   }
@@ -165,5 +171,29 @@ export async function protectedRouteLoader() {
     return null
   } catch {
     return redirect('/login')
+  }
+}
+
+export async function roleRedirectLoader({ request }) {
+  try {
+    const user = await getCurrentUser({ signal: request.signal })
+
+    return redirect(user.role === 'ADMIN' ? '/admin' : '/home')
+  } catch (error) {
+    return handleCurrentUserError(error)
+  }
+}
+
+export async function adminRouteLoader({ request }) {
+  try {
+    const user = await getCurrentUser({ signal: request.signal })
+
+    if (user.role !== 'ADMIN') {
+      return redirect('/home')
+    }
+
+    return user
+  } catch (error) {
+    return handleCurrentUserError(error)
   }
 }

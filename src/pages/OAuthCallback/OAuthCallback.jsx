@@ -23,7 +23,7 @@ function OAuthCallbackResult({ result }) {
     )
   }
 
-  return <Navigate replace to="/home" />
+  return <Navigate replace to="/dashboard" />
 }
 
 function OAuthCallbackPending() {
