@@ -17,6 +17,7 @@ import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
   adminRouteLoader,
+  homeLoader,
   oauthCallbackLoader,
   protectedRouteLoader,
   publicOnlyLoader,
@@ -72,7 +73,7 @@ const router = createBrowserRouter([
             path: 'admin',
             Component: AdminHome,
           },
-          { path: 'home', Component: Home },
+          { path: 'home', Component: Home, loader: homeLoader },
           { path: 'learning', Component: Learning },
           { path: 'learning/words', Component: WordLearning },
           { path: 'learning/sentences', Component: SentenceLearning },

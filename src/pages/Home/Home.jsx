@@ -1,3 +1,4 @@
+import { useLoaderData } from 'react-router'
 import AttendanceGrid from './components/AttendanceGrid.jsx'
 import CategoryGrid from './components/CategoryGrid.jsx'
 import LearningStats from './components/LearningStats.jsx'
@@ -6,6 +7,11 @@ import useHomeCopy from './useHomeCopy.js'
 import './Home.css'
 
 const TOTAL_DAYS = 60
+// TODO: 백엔드 명세 확인 후 출석 및 완료율 API 데이터로 교체합니다.
+const PENDING_HOME_MOCK_DATA = {
+  attendanceCount: 12,
+  completionRate: 30,
+}
 
 const CATEGORY_DEFINITIONS = [
   { id: 'words', icon: '📖', path: '/learning/words' },
@@ -50,17 +56,18 @@ export function HomeContent({ attendanceCount, copy, learningStats }) {
 
 function Home() {
   const copy = useHomeCopy()
+  const homeSummary = useLoaderData()
 
-  // Home API 연동 시 실제 데이터 전달이 필요합니다.
   return (
-    <section className="mx-auto flex min-h-[240px] w-full max-w-[1128px] items-center justify-center rounded-[16px] border border-[#D9D9D9] bg-white p-6 text-center">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">{copy.apiPending.title}</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          {copy.apiPending.description}
-        </p>
-      </div>
-    </section>
+    <HomeContent
+      attendanceCount={PENDING_HOME_MOCK_DATA.attendanceCount}
+      copy={copy}
+      learningStats={{
+        wordCount: homeSummary.learnedWordCount,
+        sentenceCount: homeSummary.practicedSentenceCount,
+        completionRate: PENDING_HOME_MOCK_DATA.completionRate,
+      }}
+    />
   )
 }
 

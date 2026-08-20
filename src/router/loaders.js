@@ -1,4 +1,5 @@
 import { redirect } from 'react-router'
+import { getHomeSummary } from '@/api/homeApi.js'
 import { getCurrentUser, UserApiError } from '@/api/userApi.js'
 import { getAccessToken } from '@/auth/accessTokenStore.js'
 import { clearAuthTokens, setAuthTokens } from '@/auth/authSession.js'
@@ -172,6 +173,10 @@ export async function protectedRouteLoader() {
   } catch {
     return redirect('/login')
   }
+}
+
+export function homeLoader({ request }) {
+  return getHomeSummary({ signal: request.signal })
 }
 
 export async function roleRedirectLoader({ request }) {
