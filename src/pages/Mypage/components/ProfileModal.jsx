@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react'
 function ProfileModal({
   avatars,
   copy,
+  errorMessage,
   isOpen,
+  isSubmitting,
   onClose,
   onProfileImageSelect,
   onProfileImageSubmit,
@@ -114,12 +116,14 @@ function ProfileModal({
         />
         <button
           className="mypage__upload-button"
+          disabled={isSubmitting}
           onClick={() => fileInputRef.current?.click()}
           type="button"
         >
           <span aria-hidden="true" className="mypage__upload-icon">▣</span>
           {copy.upload}
         </button>
+        {errorMessage && <p className="mypage__field-error" role="alert">{errorMessage}</p>}
       </div>
     </div>
   )

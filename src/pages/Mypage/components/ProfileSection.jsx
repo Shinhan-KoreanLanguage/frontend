@@ -5,7 +5,7 @@ function ProfileSection({
   copy,
   fallbackAvatar,
   nickname,
-  onNicknameChange,
+  onNicknameSubmit,
   onOpenModal,
   profileImage,
   profileImagePreviewUrl,
@@ -16,6 +16,7 @@ function ProfileSection({
   const [nicknameDraft, setNicknameDraft] = useState(nickname)
   const [nicknameError, setNicknameError] = useState('')
   const [isEditingNickname, setIsEditingNickname] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const startNicknameEdit = () => {
     setNicknameDraft(nickname)
@@ -29,7 +30,7 @@ function ProfileSection({
     setIsEditingNickname(false)
   }
 
-  const handleNicknameSubmit = (event) => {
+  const handleNicknameSubmit = async (event) => {
     event.preventDefault()
     const trimmedNickname = nicknameDraft.trim()
 
@@ -43,11 +44,18 @@ function ProfileSection({
       return
     }
 
-    // TODO: 공통 인증 함수 반영 후 닉네임 수정 API 연동
-    onNicknameChange(trimmedNickname)
-    setNicknameDraft(trimmedNickname)
-    setNicknameError('')
-    setIsEditingNickname(false)
+    setIsSubmitting(true)
+
+    try {
+      await onNicknameSubmit(trimmedNickname)
+      setNicknameDraft(trimmedNickname)
+      setNicknameError('')
+      setIsEditingNickname(false)
+    } catch (error) {
+      setNicknameError(error instanceof Error ? error.message : '')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -103,9 +111,16 @@ function ProfileSection({
                 </small>
               )}
             </div>
-            <button className="mypage__nickname-save" type="submit">{copy.save}</button>
+            <button
+              className="mypage__nickname-save"
+              disabled={isSubmitting}
+              type="submit"
+            >
+              {copy.save}
+            </button>
             <button
               className="mypage__nickname-cancel"
+              disabled={isSubmitting}
               onClick={cancelNicknameEdit}
               type="button"
             >

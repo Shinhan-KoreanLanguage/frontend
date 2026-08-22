@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Form, useOutletContext } from 'react-router'
+import {
+  getCurrentUser,
+  updateUserProfile,
+  uploadUserProfileImage,
+} from '@/api/userApi.js'
 import AccordionItem from './components/AccordionItem.jsx'
 import DeleteAccount from './components/DeleteAccount.jsx'
 import LanguageSelector from './components/LanguageSelector.jsx'
@@ -8,12 +13,7 @@ import ProfileModal from './components/ProfileModal.jsx'
 import ProfileSection from './components/ProfileSection.jsx'
 import './Mypage.css'
 
-const MOCK_USER = {
-  nickname: '홍길동',
-  avatar: '👩‍🎓',
-  nativeLanguage: 'CN',
-  profileImageUrl: null,
-}
+const FALLBACK_AVATAR = '👩‍🎓'
 
 const DEFAULT_AVATARS = [
   { id: 'student', symbol: '👩‍🎓' },
@@ -26,17 +26,43 @@ function Mypage() {
   const copy = appCopy.mypage
   const [openAccordion, setOpenAccordion] = useState(null)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
-  const [nickname, setNickname] = useState(MOCK_USER.nickname)
-  const [nativeLanguage, setNativeLanguage] = useState(MOCK_USER.nativeLanguage)
-  const [selectedProfileImageId, setSelectedProfileImageId] = useState(
-    MOCK_USER.profileImageUrl ? 'uploaded' : DEFAULT_AVATARS[0].id,
-  )
+  const [nickname, setNickname] = useState('')
+  const [nativeLanguage, setNativeLanguage] = useState(null)
+  const [selectedProfileImageId, setSelectedProfileImageId] = useState(DEFAULT_AVATARS[0].id)
   const [profileImage, setProfileImage] = useState(null)
   const [profileImagePreviewUrl, setProfileImagePreviewUrl] = useState(null)
-  const [profileImageUrl, setProfileImageUrl] = useState(MOCK_USER.profileImageUrl)
+  const [profileImageUrl, setProfileImageUrl] = useState(null)
+  const [profileImageError, setProfileImageError] = useState('')
+  const [isProfileImageSubmitting, setIsProfileImageSubmitting] = useState(false)
+  const [userError, setUserError] = useState('')
   const avatarButtonRef = useRef(null)
 
   const selectedProfileImage = DEFAULT_AVATARS.find(({ id }) => id === selectedProfileImageId)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const loadCurrentUser = async () => {
+      try {
+        const user = await getCurrentUser({ signal: controller.signal })
+
+        setNickname(user.nickname ?? '')
+        setNativeLanguage(user.nativeLanguage ?? null)
+        setProfileImageUrl(user.profileImageUrl ?? null)
+        setSelectedProfileImageId(user.profileImageUrl ? 'uploaded' : DEFAULT_AVATARS[0].id)
+        setUserError('')
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          return
+        }
+
+        setUserError(error instanceof Error ? error.message : '')
+      }
+    }
+
+    loadCurrentUser()
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -51,12 +77,33 @@ function Mypage() {
     avatarButtonRef.current?.focus()
   }
 
-  const handleProfileImageSubmit = (nextProfileImage) => {
-    // TODO: 공통 인증 함수 반영 후 프로필 이미지 업로드 API 연동
+  const handleProfileImageSubmit = async (nextProfileImage) => {
+    const nextPreviewUrl = URL.createObjectURL(nextProfileImage)
+
     setProfileImage(nextProfileImage)
-    setProfileImagePreviewUrl(URL.createObjectURL(nextProfileImage))
-    setProfileImageUrl(null)
+    setProfileImagePreviewUrl(nextPreviewUrl)
     setSelectedProfileImageId('uploaded')
+    setProfileImageError('')
+    setIsProfileImageSubmitting(true)
+
+    try {
+      const nextProfileImageUrl = await uploadUserProfileImage(nextProfileImage)
+      setProfileImageUrl(nextProfileImageUrl)
+    } catch (error) {
+      setProfileImageError(error instanceof Error ? error.message : '')
+    } finally {
+      setIsProfileImageSubmitting(false)
+    }
+  }
+
+  const handleNicknameSubmit = async (nextNickname) => {
+    await updateUserProfile({ nickname: nextNickname })
+    setNickname(nextNickname)
+  }
+
+  const handleNativeLanguageChange = async (nextNativeLanguage) => {
+    await updateUserProfile({ nativeLanguage: nextNativeLanguage })
+    setNativeLanguage(nextNativeLanguage)
   }
 
   const handleProfileImageSelect = (profileImageId) => {
@@ -70,12 +117,13 @@ function Mypage() {
   return (
     <section aria-labelledby="mypage-title" className="mypage">
       <h1 className="mypage__title" id="mypage-title">{copy.title}</h1>
+      {userError && <p className="mypage__field-error" role="alert">{userError}</p>}
 
       <ProfileSection
         avatarButtonRef={avatarButtonRef}
-        fallbackAvatar={MOCK_USER.avatar}
+        fallbackAvatar={FALLBACK_AVATAR}
         nickname={nickname}
-        onNicknameChange={setNickname}
+        onNicknameSubmit={handleNicknameSubmit}
         onOpenModal={() => setIsProfileModalOpen(true)}
         profileImage={profileImage}
         profileImagePreviewUrl={profileImagePreviewUrl}
@@ -104,7 +152,7 @@ function Mypage() {
           <LanguageSelector
             copy={copy.language}
             nativeLanguage={nativeLanguage}
-            onNativeLanguageChange={setNativeLanguage}
+            onNativeLanguageChange={handleNativeLanguageChange}
           />
         </AccordionItem>
 
@@ -125,7 +173,9 @@ function Mypage() {
       <ProfileModal
         avatars={DEFAULT_AVATARS}
         copy={copy.profileModal}
+        errorMessage={profileImageError}
         isOpen={isProfileModalOpen}
+        isSubmitting={isProfileImageSubmitting}
         onClose={closeProfileModal}
         onProfileImageSelect={handleProfileImageSelect}
         onProfileImageSubmit={handleProfileImageSubmit}

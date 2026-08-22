@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { changeUserPassword } from '@/api/userApi.js'
 
 const INITIAL_VALUES = {
   currentPassword: '',
@@ -18,15 +19,18 @@ const PASSWORD_MAX_LENGTH = 20
 function PasswordForm({ copy, onCancel }) {
   const [values, setValues] = useState(INITIAL_VALUES)
   const [errors, setErrors] = useState(INITIAL_ERRORS)
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleChange = (event) => {
     const { name, value } = event.target
 
     setValues((currentValues) => ({ ...currentValues, [name]: value }))
     setErrors((currentErrors) => ({ ...currentErrors, [name]: '' }))
+    setSubmitError('')
   }
 
-  const handlePasswordSubmit = (event) => {
+  const handlePasswordSubmit = async (event) => {
     event.preventDefault()
 
     if (!values.currentPassword) {
@@ -80,11 +84,22 @@ function PasswordForm({ copy, onCancel }) {
     }
 
     setErrors(INITIAL_ERRORS)
-    // TODO: 공통 인증 함수 반영 후 비밀번호 변경 API 연동
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    try {
+      await changeUserPassword(values)
+      setValues(INITIAL_VALUES)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : '')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
   const handleCancel = () => {
     setValues(INITIAL_VALUES)
     setErrors(INITIAL_ERRORS)
+    setSubmitError('')
     onCancel()
   }
 
@@ -162,9 +177,13 @@ function PasswordForm({ copy, onCancel }) {
         </label>
       </div>
 
+      {submitError && <p className="mypage__field-error" role="alert">{submitError}</p>}
+
       <div className="mypage__panel-actions">
-        <button type="submit">{copy.submit}</button>
-        <button onClick={handleCancel} type="button">{copy.cancel}</button>
+        <button disabled={isSubmitting} type="submit">{copy.submit}</button>
+        <button disabled={isSubmitting} onClick={handleCancel} type="button">
+          {copy.cancel}
+        </button>
       </div>
     </form>
   )
