@@ -14,6 +14,7 @@ import {
   DIFFICULTY_LABELS,
   INITIAL_CONTENTS,
   ITEMS_PER_PAGE,
+  MOCK_CATEGORIES,
 } from './adminContentData.js'
 
 function AdminHome() {
@@ -24,6 +25,7 @@ function AdminHome() {
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [currentPage, setCurrentPage] = useState(1)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [editingContent, setEditingContent] = useState(null)
 
   const normalizedSearchTerm = searchTerm.trim().toLowerCase()
   const filteredContents = contents.filter((content) => {
@@ -159,16 +161,29 @@ function AdminHome() {
     setIsCreateModalOpen(true)
   }
 
+  const openEditModal = (content) => {
+    setEditingContent(content)
+  }
+
+  const closeEditModal = () => {
+    setEditingContent(null)
+  }
+
   const closeCreateModal = () => {
     setIsCreateModalOpen(false)
   }
 
-  const handleCreateSubmit = (formValues) => {
+  const handleCreateSubmit = ({ content: formValues }) => {
+    const category = MOCK_CATEGORIES.find(
+      (item) => item.categoryId === formValues.categoryId,
+    )
     const learningContentId =
       Math.max(...contents.map((content) => content.learningContentId), 0) + 1
     const newContent = {
       ...formValues,
       learningContentId,
+      categoryName: category?.categoryName ?? '',
+      categoryType: category?.categoryType ?? '',
       answerAudioUrl: null,
       answerVideoUrl: null,
     }
@@ -179,6 +194,26 @@ function AdminHome() {
     setSearchTerm('')
     setCurrentPage(1)
     closeCreateModal()
+  }
+
+  const handleEditSubmit = ({ content: formValues }) => {
+    const category = MOCK_CATEGORIES.find(
+      (item) => item.categoryId === formValues.categoryId,
+    )
+
+    setContents((previousContents) =>
+      previousContents.map((content) =>
+        content.learningContentId === editingContent.learningContentId
+          ? {
+              ...content,
+              ...formValues,
+              categoryName: category?.categoryName ?? '',
+              categoryType: category?.categoryType ?? '',
+            }
+          : content,
+      ),
+    )
+    closeEditModal()
   }
 
   return (
@@ -306,7 +341,11 @@ function AdminHome() {
                   <td>{content.text}</td>
                   <td>
                     <div className="admin-home__row-actions">
-                      <button className="admin-home__edit-button" type="button">
+                      <button
+                        className="admin-home__edit-button"
+                        onClick={() => openEditModal(content)}
+                        type="button"
+                      >
                         <FiEdit3 aria-hidden="true" />
                         수정
                       </button>
@@ -365,6 +404,15 @@ function AdminHome() {
         <ContentFormModal
           onClose={closeCreateModal}
           onSubmit={handleCreateSubmit}
+        />
+      )}
+
+      {editingContent && (
+        <ContentFormModal
+          initialContent={editingContent}
+          mode="edit"
+          onClose={closeEditModal}
+          onSubmit={handleEditSubmit}
         />
       )}
     </section>

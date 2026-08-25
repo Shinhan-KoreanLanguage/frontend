@@ -17,8 +17,34 @@ const INITIAL_FORM_VALUES = {
 const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'm4a'])
 const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'avi', 'mov'])
 
-function ContentFormModal({ onClose, onSubmit }) {
-  const [formValues, setFormValues] = useState(() => INITIAL_FORM_VALUES)
+const createInitialFormValues = (content) => {
+  if (!content) {
+    return INITIAL_FORM_VALUES
+  }
+
+  return {
+    categoryId: String(content.categoryId),
+    contentType: content.contentType ?? 'WORD',
+    difficulty: content.difficulty ?? '',
+    text: content.text ?? '',
+    meaning: content.meaning ?? '',
+    exampleSentence: content.exampleSentence ?? '',
+    pronunciationGuide: content.pronunciationGuide ?? '',
+    standardPronunciationText: content.standardPronunciationText ?? '',
+    nativePronunciation: content.nativePronunciation ?? '',
+  }
+}
+
+function ContentFormModal({
+  initialContent = null,
+  mode = 'create',
+  onClose,
+  onSubmit,
+}) {
+  const isEditMode = mode === 'edit'
+  const [formValues, setFormValues] = useState(() =>
+    createInitialFormValues(initialContent),
+  )
   const [audioFile, setAudioFile] = useState(null)
   const [videoFile, setVideoFile] = useState(null)
   const [formError, setFormError] = useState('')
@@ -78,13 +104,13 @@ function ContentFormModal({ onClose, onSubmit }) {
     if (!isCultureCategory && !formValues.difficulty) {
       return '공부용 학습 콘텐츠의 난이도를 선택해 주세요.'
     }
-    if (!audioFile || !videoFile) {
+    if (!isEditMode && (!audioFile || !videoFile)) {
       return '음성 파일과 영상 파일을 모두 선택해 주세요.'
     }
-    if (!AUDIO_EXTENSIONS.has(getFileExtension(audioFile))) {
+    if (audioFile && !AUDIO_EXTENSIONS.has(getFileExtension(audioFile))) {
       return '음성 파일은 mp3, wav, m4a 형식만 등록할 수 있습니다.'
     }
-    if (!VIDEO_EXTENSIONS.has(getFileExtension(videoFile))) {
+    if (videoFile && !VIDEO_EXTENSIONS.has(getFileExtension(videoFile))) {
       return '영상 파일은 mp4, webm, avi, mov 형식만 등록할 수 있습니다.'
     }
     return ''
@@ -100,17 +126,21 @@ function ContentFormModal({ onClose, onSubmit }) {
     }
 
     onSubmit({
-      ...formValues,
-      categoryId: Number(formValues.categoryId),
-      categoryName: selectedCategory?.categoryName ?? '',
-      categoryType: selectedCategory?.categoryType ?? '',
-      difficulty: isCultureCategory ? null : formValues.difficulty,
-      text: formValues.text.trim(),
-      meaning: formValues.meaning.trim(),
-      exampleSentence: formValues.exampleSentence.trim(),
-      pronunciationGuide: formValues.pronunciationGuide.trim(),
-      standardPronunciationText: formValues.standardPronunciationText.trim(),
-      nativePronunciation: formValues.nativePronunciation.trim(),
+      content: {
+        ...formValues,
+        categoryId: Number(formValues.categoryId),
+        // TODO(API): 백엔드에 문화 학습 difficulty=null 허용 여부 확인 필요.
+        difficulty: isCultureCategory ? null : formValues.difficulty,
+        text: formValues.text.trim(),
+        meaning: formValues.meaning.trim(),
+        exampleSentence: formValues.exampleSentence.trim(),
+        pronunciationGuide: formValues.pronunciationGuide.trim(),
+        standardPronunciationText:
+          formValues.standardPronunciationText.trim(),
+        nativePronunciation: formValues.nativePronunciation.trim(),
+      },
+      audioFile,
+      videoFile,
     })
   }
 
@@ -122,15 +152,17 @@ function ContentFormModal({ onClose, onSubmit }) {
       }}
     >
       <div
-        aria-labelledby="create-content-title"
+        aria-labelledby="content-form-title"
         aria-modal="true"
         className="admin-home__modal"
         role="dialog"
       >
         <div className="admin-home__modal-header">
-          <h2 id="create-content-title">새 학습 콘텐츠 추가</h2>
+          <h2 id="content-form-title">
+            {isEditMode ? '학습 콘텐츠 수정' : '새 학습 콘텐츠 추가'}
+          </h2>
           <button
-            aria-label="추가 창 닫기"
+            aria-label={`${isEditMode ? '수정' : '추가'} 창 닫기`}
             className="admin-home__modal-close"
             onClick={onClose}
             type="button"
@@ -268,28 +300,28 @@ function ContentFormModal({ onClose, onSubmit }) {
             </label>
 
             <label className="admin-home__form-field">
-              <span>원어민 음성 파일 *</span>
+              <span>원어민 음성 파일 {isEditMode ? '(선택)' : '*'}</span>
               <input
                 accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4"
                 onChange={(event) => {
                   setAudioFile(event.target.files?.[0] ?? null)
                   setFormError('')
                 }}
-                required
+                required={!isEditMode}
                 type="file"
               />
               <small>mp3, wav, m4a</small>
             </label>
 
             <label className="admin-home__form-field">
-              <span>원어민 영상 파일 *</span>
+              <span>원어민 영상 파일 {isEditMode ? '(선택)' : '*'}</span>
               <input
                 accept=".mp4,.webm,.avi,.mov,video/mp4,video/webm,video/quicktime"
                 onChange={(event) => {
                   setVideoFile(event.target.files?.[0] ?? null)
                   setFormError('')
                 }}
-                required
+                required={!isEditMode}
                 type="file"
               />
               <small>mp4, webm, avi, mov</small>
@@ -310,9 +342,12 @@ function ContentFormModal({ onClose, onSubmit }) {
             >
               취소
             </button>
-            <button className="admin-home__modal-submit" type="submit">
+            <button
+              className="admin-home__modal-submit"
+              type="submit"
+            >
               <FiPlus aria-hidden="true" />
-              콘텐츠 등록
+              {isEditMode ? '콘텐츠 수정' : '콘텐츠 등록'}
             </button>
           </div>
         </form>
