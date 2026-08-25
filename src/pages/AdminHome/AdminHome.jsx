@@ -146,7 +146,7 @@ const INITIAL_CONTENTS = [
 ]
 
 function AdminHome() {
-  const [contents] = useState(() => INITIAL_CONTENTS)
+  const [contents, setContents] = useState(() => INITIAL_CONTENTS)
   const [categoryName, setCategoryName] = useState('')
   const [difficulty, setDifficulty] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -230,6 +230,59 @@ function AdminHome() {
     updateSelection(filteredIds, !areAllFilteredContentsSelected)
   }
 
+  const deleteContents = (contentIds) => {
+    const idsToDelete = new Set(contentIds)
+    const remainingFilteredCount = filteredContents.filter(
+      (content) => !idsToDelete.has(content.learningContentId),
+    ).length
+    const lastAvailablePage = Math.max(
+      1,
+      Math.ceil(remainingFilteredCount / ITEMS_PER_PAGE),
+    )
+
+    setContents((previousContents) =>
+      previousContents.filter(
+        (content) => !idsToDelete.has(content.learningContentId),
+      ),
+    )
+    setSelectedIds((previousIds) => {
+      const nextIds = new Set(previousIds)
+
+      contentIds.forEach((contentId) => nextIds.delete(contentId))
+
+      return nextIds
+    })
+    setCurrentPage((page) => Math.min(page, lastAvailablePage))
+  }
+
+  const handleSingleDelete = (content) => {
+    const isConfirmed = window.confirm(
+      `"${content.text}" 콘텐츠를 삭제하시겠습니까?`,
+    )
+
+    if (!isConfirmed) {
+      return
+    }
+
+    deleteContents([content.learningContentId])
+  }
+
+  const handleSelectedDelete = () => {
+    if (selectedIds.size === 0) {
+      return
+    }
+
+    const isConfirmed = window.confirm(
+      `선택한 ${selectedIds.size}개 콘텐츠를 삭제하시겠습니까?`,
+    )
+
+    if (!isConfirmed) {
+      return
+    }
+
+    deleteContents([...selectedIds])
+  }
+
   return (
     <section className="admin-home page">
       <header className="admin-home__heading">
@@ -305,7 +358,12 @@ function AdminHome() {
           <span>전체 선택</span>
         </label>
 
-        <button className="admin-home__bulk-delete" disabled type="button">
+        <button
+          className="admin-home__bulk-delete"
+          disabled={selectedIds.size === 0}
+          onClick={handleSelectedDelete}
+          type="button"
+        >
           <FiTrash2 aria-hidden="true" />
           선택한 {selectedIds.size}개 삭제
         </button>
@@ -349,7 +407,11 @@ function AdminHome() {
                         <FiEdit3 aria-hidden="true" />
                         수정
                       </button>
-                      <button className="admin-home__delete-button" type="button">
+                      <button
+                        className="admin-home__delete-button"
+                        onClick={() => handleSingleDelete(content)}
+                        type="button"
+                      >
                         <FiTrash2 aria-hidden="true" />
                         삭제
                       </button>
