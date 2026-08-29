@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Form, useOutletContext } from 'react-router'
 import {
-  getCurrentUser,
   updateUserProfile,
   uploadUserProfileImage,
 } from '@/api/userApi.js'
@@ -22,47 +21,29 @@ const DEFAULT_AVATARS = [
 ]
 
 function Mypage() {
-  const { copy: appCopy, setLanguage } = useOutletContext()
+  const {
+    copy: appCopy,
+    currentUser,
+    currentUserError,
+    setCurrentUser,
+    setLanguage,
+  } = useOutletContext()
   const copy = appCopy.mypage
   const [openAccordion, setOpenAccordion] = useState(null)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
-  const [nickname, setNickname] = useState('')
-  const [nativeLanguage, setNativeLanguage] = useState(null)
-  const [selectedProfileImageId, setSelectedProfileImageId] = useState(DEFAULT_AVATARS[0].id)
+  const [selectedProfileImageId, setSelectedProfileImageId] = useState(null)
   const [profileImage, setProfileImage] = useState(null)
   const [profileImagePreviewUrl, setProfileImagePreviewUrl] = useState(null)
-  const [profileImageUrl, setProfileImageUrl] = useState(null)
   const [profileImageError, setProfileImageError] = useState('')
   const [isProfileImageSubmitting, setIsProfileImageSubmitting] = useState(false)
-  const [userError, setUserError] = useState('')
   const avatarButtonRef = useRef(null)
 
-  const selectedProfileImage = DEFAULT_AVATARS.find(({ id }) => id === selectedProfileImageId)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    const loadCurrentUser = async () => {
-      try {
-        const user = await getCurrentUser({ signal: controller.signal })
-
-        setNickname(user.nickname ?? '')
-        setNativeLanguage(user.nativeLanguage ?? null)
-        setProfileImageUrl(user.profileImageUrl ?? null)
-        setSelectedProfileImageId(user.profileImageUrl ? 'uploaded' : DEFAULT_AVATARS[0].id)
-        setUserError('')
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
-          return
-        }
-
-        setUserError(error instanceof Error ? error.message : '')
-      }
-    }
-
-    loadCurrentUser()
-    return () => controller.abort()
-  }, [])
+  const profileImageUrl = currentUser?.profileImageUrl ?? null
+  const currentProfileImageId = selectedProfileImageId
+    ?? (profileImageUrl ? 'uploaded' : DEFAULT_AVATARS[0].id)
+  const selectedProfileImage = DEFAULT_AVATARS.find(
+    ({ id }) => id === currentProfileImageId,
+  )
 
   useEffect(() => {
     return () => {
@@ -88,7 +69,9 @@ function Mypage() {
 
     try {
       const nextProfileImageUrl = await uploadUserProfileImage(nextProfileImage)
-      setProfileImageUrl(nextProfileImageUrl)
+      setCurrentUser((user) => (
+        user ? { ...user, profileImageUrl: nextProfileImageUrl } : user
+      ))
     } catch (error) {
       setProfileImageError(error instanceof Error ? error.message : '')
     } finally {
@@ -98,12 +81,16 @@ function Mypage() {
 
   const handleNicknameSubmit = async (nextNickname) => {
     await updateUserProfile({ nickname: nextNickname })
-    setNickname(nextNickname)
+    setCurrentUser((user) => (
+      user ? { ...user, nickname: nextNickname } : user
+    ))
   }
 
   const handleNativeLanguageChange = async (nextNativeLanguage) => {
     await updateUserProfile({ nativeLanguage: nextNativeLanguage })
-    setNativeLanguage(nextNativeLanguage)
+    setCurrentUser((user) => (
+      user ? { ...user, nativeLanguage: nextNativeLanguage } : user
+    ))
     setLanguage(nextNativeLanguage)
   }
 
@@ -118,19 +105,21 @@ function Mypage() {
   return (
     <section aria-labelledby="mypage-title" className="mypage">
       <h1 className="mypage__title" id="mypage-title">{copy.title}</h1>
-      {userError && <p className="mypage__field-error" role="alert">{userError}</p>}
+      {currentUserError && (
+        <p className="mypage__field-error" role="alert">{currentUserError}</p>
+      )}
 
       <ProfileSection
         avatarButtonRef={avatarButtonRef}
         fallbackAvatar={FALLBACK_AVATAR}
-        nickname={nickname}
+        nickname={currentUser?.nickname ?? ''}
         onNicknameSubmit={handleNicknameSubmit}
         onOpenModal={() => setIsProfileModalOpen(true)}
         profileImage={profileImage}
         profileImagePreviewUrl={profileImagePreviewUrl}
         profileImageUrl={profileImageUrl}
         selectedProfileImage={selectedProfileImage}
-        selectedProfileImageId={selectedProfileImageId}
+        selectedProfileImageId={currentProfileImageId}
         copy={copy.profile}
       />
 
@@ -152,7 +141,7 @@ function Mypage() {
         >
           <LanguageSelector
             copy={copy.language}
-            nativeLanguage={nativeLanguage}
+            nativeLanguage={currentUser?.nativeLanguage ?? null}
             onNativeLanguageChange={handleNativeLanguageChange}
           />
         </AccordionItem>
@@ -181,7 +170,7 @@ function Mypage() {
         onProfileImageSelect={handleProfileImageSelect}
         onProfileImageSubmit={handleProfileImageSubmit}
         profileImagePreviewUrl={profileImagePreviewUrl}
-        selectedProfileImageId={selectedProfileImageId}
+        selectedProfileImageId={currentProfileImageId}
       />
     </section>
   )
