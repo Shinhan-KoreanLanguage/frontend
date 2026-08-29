@@ -1,9 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { deleteCurrentUser } from '@/api/userApi.js'
+import { clearAuthTokens } from '@/auth/authSession.js'
 
 function DeleteAccount({ copy }) {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const cancelButtonRef = useRef(null)
   const deleteButtonRef = useRef(null)
+  const navigate = useNavigate()
+
+  const openConfirmModal = () => {
+    setDeleteError('')
+    setIsConfirmModalOpen(true)
+  }
 
   const closeConfirmModal = () => {
     setIsConfirmModalOpen(false)
@@ -28,9 +39,19 @@ function DeleteAccount({ copy }) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isConfirmModalOpen])
 
-  const handleDeleteAccount = () => {
-    // TODO: 공통 인증 함수 반영 후 회원 탈퇴 API 연동
-    closeConfirmModal()
+  const handleDeleteAccount = async () => {
+    setDeleteError('')
+    setIsDeleting(true)
+
+    try {
+      await deleteCurrentUser()
+      clearAuthTokens()
+      navigate('/login', { replace: true })
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : '')
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   return (
@@ -42,7 +63,7 @@ function DeleteAccount({ copy }) {
       </p>
       <button
         className="mypage__delete-open-button"
-        onClick={() => setIsConfirmModalOpen(true)}
+        onClick={openConfirmModal}
         ref={deleteButtonRef}
         type="button"
       >
@@ -71,6 +92,9 @@ function DeleteAccount({ copy }) {
               {copy.modalDescriptionLine1}<br />
               {copy.modalDescriptionLine2}
             </p>
+            {deleteError && (
+              <p className="mypage__field-error" role="alert">{deleteError}</p>
+            )}
             <div className="mypage__delete-modal-actions">
               <button
                 className="mypage__delete-modal-cancel"
@@ -82,6 +106,7 @@ function DeleteAccount({ copy }) {
               </button>
               <button
                 className="mypage__delete-modal-confirm"
+                disabled={isDeleting}
                 onClick={handleDeleteAccount}
                 type="button"
               >

@@ -409,7 +409,6 @@
 
 .mypage__profile-modal {
   width: min(100%, 450px);
-  min-height: 400px;
   padding: 22px 24px 24px;
   border-radius: 14px;
   background: #ffffff;
@@ -448,52 +447,6 @@
   cursor: pointer;
 }
 
-.mypage__avatar-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 28px;
-  padding: 14px;
-  border: 1px solid #dce3ec;
-  border-radius: 14px;
-  background: #ffffff;
-}
-
-.mypage__avatar-options button {
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-  padding: 0;
-  overflow: hidden;
-  border: 3px solid transparent;
-  border-radius: 50%;
-  background: #eef4ff;
-  font-size: 48px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.mypage__avatar-options button:nth-child(2) {
-  background: #fff1c7;
-}
-
-.mypage__avatar-options button:nth-child(3) {
-  background: #ffe4d6;
-}
-
-.mypage__avatar-options button.is-selected {
-  border-color: #2877e8;
-  box-shadow: 0 0 0 3px rgb(40 119 232 / 18%);
-}
-
-.mypage__avatar-options img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .mypage__file-input {
   display: none;
 }
@@ -525,7 +478,6 @@
 }
 
 .mypage__modal-close:focus-visible,
-.mypage__avatar-options button:focus-visible,
 .mypage__upload-button:focus-visible {
   outline: 3px solid rgb(40 119 232 / 30%);
   outline-offset: 3px;
@@ -593,11 +545,6 @@
     font-size: 19px;
   }
 
-  .mypage__avatar-options button {
-    width: 76px;
-    height: 76px;
-    font-size: 40px;
-  }
 }
 
 .mypage__delete-modal {
