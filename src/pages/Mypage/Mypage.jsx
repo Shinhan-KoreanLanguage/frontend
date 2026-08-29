@@ -22,7 +22,7 @@ const DEFAULT_AVATARS = [
 ]
 
 function Mypage() {
-  const { copy: appCopy } = useOutletContext()
+  const { copy: appCopy, setLanguage } = useOutletContext()
   const copy = appCopy.mypage
   const [openAccordion, setOpenAccordion] = useState(null)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
@@ -104,6 +104,7 @@ function Mypage() {
   const handleNativeLanguageChange = async (nextNativeLanguage) => {
     await updateUserProfile({ nativeLanguage: nextNativeLanguage })
     setNativeLanguage(nextNativeLanguage)
+    setLanguage(nextNativeLanguage)
   }
 
   const handleProfileImageSelect = (profileImageId) => {
