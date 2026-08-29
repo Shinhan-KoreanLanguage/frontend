@@ -22,14 +22,7 @@ export const mypageTranslations = {
     profileModal: {
       closeAria: '프로필 사진 모달 닫기',
       title: '프로필 사진 추가',
-      optionsAria: '기본 프로필 이미지 선택',
-      uploadedImageAria: '업로드한 프로필 이미지',
       upload: '기기에서 업로드',
-      avatarLabels: {
-        student: '학생 프로필',
-        bear: '곰 프로필',
-        fox: '여우 프로필',
-      },
     },
     password: {
       description: '비밀번호는 8자 이상 20자 이하로 입력해주세요.',
@@ -96,14 +89,7 @@ export const mypageTranslations = {
     profileModal: {
       closeAria: 'Close profile image dialog',
       title: 'Add profile image',
-      optionsAria: 'Select a default profile image',
-      uploadedImageAria: 'Uploaded profile image',
       upload: 'Upload from device',
-      avatarLabels: {
-        student: 'Student profile',
-        bear: 'Bear profile',
-        fox: 'Fox profile',
-      },
     },
     password: {
       description: 'Enter a password between 8 and 20 characters.',
@@ -170,14 +156,7 @@ export const mypageTranslations = {
     profileModal: {
       closeAria: 'プロフィール画像ダイアログを閉じる',
       title: 'プロフィール画像を追加',
-      optionsAria: 'デフォルトのプロフィール画像を選択',
-      uploadedImageAria: 'アップロードしたプロフィール画像',
       upload: '端末からアップロード',
-      avatarLabels: {
-        student: '学生プロフィール',
-        bear: 'クマのプロフィール',
-        fox: 'キツネのプロフィール',
-      },
     },
     password: {
       description: 'パスワードは8文字以上20文字以内で入力してください。',
@@ -244,14 +223,7 @@ export const mypageTranslations = {
     profileModal: {
       closeAria: '关闭头像对话框',
       title: '添加头像',
-      optionsAria: '选择默认头像',
-      uploadedImageAria: '已上传的头像',
       upload: '从设备上传',
-      avatarLabels: {
-        student: '学生头像',
-        bear: '小熊头像',
-        fox: '狐狸头像',
-      },
     },
     password: {
       description: '请输入8至20个字符的密码。',

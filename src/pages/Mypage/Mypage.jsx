@@ -12,13 +12,7 @@ import ProfileModal from './components/ProfileModal.jsx'
 import ProfileSection from './components/ProfileSection.jsx'
 import './Mypage.css'
 
-const FALLBACK_AVATAR = '👩‍🎓'
-
-const DEFAULT_AVATARS = [
-  { id: 'student', symbol: '👩‍🎓' },
-  { id: 'bear', symbol: '🐻' },
-  { id: 'fox', symbol: '🦊' },
-]
+const FALLBACK_AVATAR = '🐻'
 
 function Mypage() {
   const {
@@ -31,19 +25,12 @@ function Mypage() {
   const copy = appCopy.mypage
   const [openAccordion, setOpenAccordion] = useState(null)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
-  const [selectedProfileImageId, setSelectedProfileImageId] = useState(null)
-  const [profileImage, setProfileImage] = useState(null)
   const [profileImagePreviewUrl, setProfileImagePreviewUrl] = useState(null)
   const [profileImageError, setProfileImageError] = useState('')
   const [isProfileImageSubmitting, setIsProfileImageSubmitting] = useState(false)
   const avatarButtonRef = useRef(null)
 
   const profileImageUrl = currentUser?.profileImageUrl ?? null
-  const currentProfileImageId = selectedProfileImageId
-    ?? (profileImageUrl ? 'uploaded' : DEFAULT_AVATARS[0].id)
-  const selectedProfileImage = DEFAULT_AVATARS.find(
-    ({ id }) => id === currentProfileImageId,
-  )
 
   useEffect(() => {
     return () => {
@@ -61,9 +48,7 @@ function Mypage() {
   const handleProfileImageSubmit = async (nextProfileImage) => {
     const nextPreviewUrl = URL.createObjectURL(nextProfileImage)
 
-    setProfileImage(nextProfileImage)
     setProfileImagePreviewUrl(nextPreviewUrl)
-    setSelectedProfileImageId('uploaded')
     setProfileImageError('')
     setIsProfileImageSubmitting(true)
 
@@ -94,10 +79,6 @@ function Mypage() {
     setLanguage(nextNativeLanguage)
   }
 
-  const handleProfileImageSelect = (profileImageId) => {
-    setSelectedProfileImageId(profileImageId)
-  }
-
   const handleAccordionClick = (settingId) => {
     setOpenAccordion((currentId) => currentId === settingId ? null : settingId)
   }
@@ -115,11 +96,8 @@ function Mypage() {
         nickname={currentUser?.nickname ?? ''}
         onNicknameSubmit={handleNicknameSubmit}
         onOpenModal={() => setIsProfileModalOpen(true)}
-        profileImage={profileImage}
         profileImagePreviewUrl={profileImagePreviewUrl}
         profileImageUrl={profileImageUrl}
-        selectedProfileImage={selectedProfileImage}
-        selectedProfileImageId={currentProfileImageId}
         copy={copy.profile}
       />
 
@@ -161,16 +139,12 @@ function Mypage() {
       </Form>
 
       <ProfileModal
-        avatars={DEFAULT_AVATARS}
         copy={copy.profileModal}
         errorMessage={profileImageError}
         isOpen={isProfileModalOpen}
         isSubmitting={isProfileImageSubmitting}
         onClose={closeProfileModal}
-        onProfileImageSelect={handleProfileImageSelect}
         onProfileImageSubmit={handleProfileImageSubmit}
-        profileImagePreviewUrl={profileImagePreviewUrl}
-        selectedProfileImageId={currentProfileImageId}
       />
     </section>
   )

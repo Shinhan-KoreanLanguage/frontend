@@ -7,11 +7,8 @@ function ProfileSection({
   nickname,
   onNicknameSubmit,
   onOpenModal,
-  profileImage,
   profileImagePreviewUrl,
   profileImageUrl,
-  selectedProfileImage,
-  selectedProfileImageId,
 }) {
   const [nicknameDraft, setNicknameDraft] = useState(nickname)
   const [nicknameError, setNicknameError] = useState('')
@@ -68,15 +65,13 @@ function ProfileSection({
         ref={avatarButtonRef}
         type="button"
       >
-        {selectedProfileImageId === 'uploaded' && (
-          (profileImage && profileImagePreviewUrl) || profileImageUrl
-        ) ? (
+        {profileImagePreviewUrl || profileImageUrl ? (
           <img
             alt={copy.uploadedPreviewAlt}
             src={profileImagePreviewUrl ?? profileImageUrl}
           />
         ) : (
-          <span aria-hidden="true">{selectedProfileImage?.symbol ?? fallbackAvatar}</span>
+          <span aria-hidden="true">{fallbackAvatar}</span>
         )}
       </button>
 

@@ -1,16 +1,12 @@
 import { useEffect, useRef } from 'react'
 
 function ProfileModal({
-  avatars,
   copy,
   errorMessage,
   isOpen,
   isSubmitting,
   onClose,
-  onProfileImageSelect,
   onProfileImageSubmit,
-  profileImagePreviewUrl,
-  selectedProfileImageId,
 }) {
   const closeButtonRef = useRef(null)
   const fileInputRef = useRef(null)
@@ -78,33 +74,6 @@ function ProfileModal({
             ×
           </button>
           <h2 id="profile-modal-title">{copy.title}</h2>
-        </div>
-
-        <div aria-label={copy.optionsAria} className="mypage__avatar-options">
-          {avatars.map((avatar) => (
-            <button
-              aria-label={copy.avatarLabels[avatar.id]}
-              aria-pressed={selectedProfileImageId === avatar.id}
-              className={selectedProfileImageId === avatar.id ? 'is-selected' : ''}
-              key={avatar.id}
-              onClick={() => onProfileImageSelect(avatar.id)}
-              type="button"
-            >
-              <span aria-hidden="true">{avatar.symbol}</span>
-            </button>
-          ))}
-
-          {profileImagePreviewUrl && (
-            <button
-              aria-label={copy.uploadedImageAria}
-              aria-pressed={selectedProfileImageId === 'uploaded'}
-              className={selectedProfileImageId === 'uploaded' ? 'is-selected' : ''}
-              onClick={() => onProfileImageSelect('uploaded')}
-              type="button"
-            >
-              <img alt="" src={profileImagePreviewUrl} />
-            </button>
-          )}
         </div>
 
         <input
