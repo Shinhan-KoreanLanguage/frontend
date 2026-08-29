@@ -5,6 +5,7 @@ import AdminHome from '@/pages/AdminHome/AdminHome.jsx'
 import CultureLearning from '@/pages/CultureLearning/CultureLearning.jsx'
 import Game from '@/pages/Game/Game.jsx'
 import Home from '@/pages/Home/Home.jsx'
+import HomePreview, { HomePreviewLayout } from '@/pages/Home/HomePreview.jsx'
 import Learning from '@/pages/Learning/Learning.jsx'
 import Login from '@/pages/Login/Login.jsx'
 import Mypage from '@/pages/Mypage/Mypage.jsx'
@@ -16,6 +17,7 @@ import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
   adminRouteLoader,
+  homeLoader,
   oauthCallbackLoader,
   protectedRouteLoader,
   publicOnlyLoader,
@@ -51,6 +53,13 @@ const router = createBrowserRouter([
         action: logoutAction,
         path: 'logout',
       },
+      //Home UI 확인용 임시 경로
+      {
+        Component: HomePreviewLayout,
+        children: [
+          { path: 'home-preview', Component: HomePreview },
+        ],
+      },
       {
         loader: roleRedirectLoader,
         path: 'dashboard',
@@ -64,7 +73,7 @@ const router = createBrowserRouter([
             path: 'admin',
             Component: AdminHome,
           },
-          { path: 'home', Component: Home },
+          { path: 'home', Component: Home, loader: homeLoader },
           { path: 'learning', Component: Learning },
           { path: 'learning/words', Component: WordLearning },
           { path: 'learning/sentences', Component: SentenceLearning },
