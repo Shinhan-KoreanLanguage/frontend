@@ -5,7 +5,6 @@ import AdminHome from '@/pages/AdminHome/AdminHome.jsx'
 import CultureLearning from '@/pages/CultureLearning/CultureLearning.jsx'
 import Game from '@/pages/Game/Game.jsx'
 import Home from '@/pages/Home/Home.jsx'
-import HomePreview, { HomePreviewLayout } from '@/pages/Home/HomePreview.jsx'
 import Learning from '@/pages/Learning/Learning.jsx'
 import Login from '@/pages/Login/Login.jsx'
 import Mypage from '@/pages/Mypage/Mypage.jsx'
@@ -52,13 +51,6 @@ const router = createBrowserRouter([
       {
         action: logoutAction,
         path: 'logout',
-      },
-      //Home UI 확인용 임시 경로
-      {
-        Component: HomePreviewLayout,
-        children: [
-          { path: 'home-preview', Component: HomePreview },
-        ],
       },
       {
         loader: roleRedirectLoader,

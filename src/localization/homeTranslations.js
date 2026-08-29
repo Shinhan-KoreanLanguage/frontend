@@ -1,10 +1,5 @@
 export const homeTranslations = {
   KR: {
-    previewNickname: '미리보기 사용자',
-    apiPending: {
-      title: 'Home API 준비 중입니다.',
-      description: '현재 Home UI는 개발용 /home-preview 경로에서 확인할 수 있습니다.',
-    },
     startBanner: {
       titleLine1: '오늘도 한국어 발음',
       titleLine2: '학습을 시작해 볼까요?',
@@ -38,11 +33,6 @@ export const homeTranslations = {
     },
   },
   EN: {
-    previewNickname: 'Preview user',
-    apiPending: {
-      title: 'The Home API is being prepared.',
-      description: 'You can view the Home UI at the development-only /home-preview route.',
-    },
     startBanner: {
       titleLine1: 'Ready to practice',
       titleLine2: 'Korean pronunciation today?',
@@ -76,11 +66,6 @@ export const homeTranslations = {
     },
   },
   JP: {
-    previewNickname: 'プレビューユーザー',
-    apiPending: {
-      title: 'Home APIは準備中です。',
-      description: '開発用の /home-preview パスでHome UIを確認できます。',
-    },
     startBanner: {
       titleLine1: '今日も韓国語の発音',
       titleLine2: '学習を始めましょうか？',
@@ -114,11 +99,6 @@ export const homeTranslations = {
     },
   },
   CN: {
-    previewNickname: '预览用户',
-    apiPending: {
-      title: 'Home API 正在准备中。',
-      description: '可在开发用 /home-preview 路径查看 Home UI。',
-    },
     startBanner: {
       titleLine1: '今天也来学习韩语发音',
       titleLine2: '现在开始吗？',
