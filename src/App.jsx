@@ -5,7 +5,15 @@ import {
   DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
 } from '@/localization/authTranslations.js'
+import { appTranslations } from '@/localization/appTranslations.js'
 import { mypageTranslations } from '@/localization/mypageTranslations.js'
+
+const HTML_LANGUAGE_CODES = {
+  KR: 'ko',
+  EN: 'en',
+  JP: 'ja',
+  CN: 'zh',
+}
 
 function getInitialLanguage() {
   try {
@@ -24,12 +32,13 @@ function getInitialLanguage() {
 function App() {
   const [language, setLanguage] = useState(getInitialLanguage)
   const copy = {
-    ...authTranslations[language],
+    ...(authTranslations[language] ?? authTranslations[DEFAULT_LANGUAGE]),
+    ...appTranslations[language],
     mypage: mypageTranslations[language],
   }
 
   useEffect(() => {
-    document.documentElement.lang = language === 'KR' ? 'ko' : 'en'
+    document.documentElement.lang = HTML_LANGUAGE_CODES[language]
 
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language)

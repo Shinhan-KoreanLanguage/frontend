@@ -5,13 +5,18 @@ import './MainLayout.css'
 
 function MainLayout({ homePath, userNickname }) {
   const appContext = useOutletContext()
+  const { copy } = appContext
 
   return (
     <div className="main-layout">
-      <Header homePath={homePath} userNickname={userNickname} />
+      <Header
+        copy={copy.layout}
+        homePath={homePath}
+        userNickname={userNickname}
+      />
 
       <div className="layout-body">
-        <Sidebar />
+        <Sidebar copy={copy.layout} />
 
         <main className="layout-content">
           <Outlet context={appContext} />
