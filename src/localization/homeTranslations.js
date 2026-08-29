@@ -20,8 +20,8 @@ export const homeTranslations = {
     attendance: {
       title: '학습 출석부',
       summary: (attendanceCount, totalDays) => `${attendanceCount} / ${totalDays}일 출석`,
-      dayAria: (day, isAttended) => `${day}일차 ${isAttended ? '출석 완료' : '미출석'}`,
-      dayTitle: (day, isAttended) => `${day}일차 ${isAttended ? '(출석 완료)' : '(미출석)'}`,
+      dayAria: (date, isAttended) => `${date} ${isAttended ? '출석 완료' : '미출석'}`,
+      dayTitle: (date, isAttended) => `${date} ${isAttended ? '(출석 완료)' : '(미출석)'}`,
     },
     categories: {
       description: '단계별 발음과 단어를 연습해보세요',
@@ -58,8 +58,8 @@ export const homeTranslations = {
     attendance: {
       title: 'Learning attendance',
       summary: (attendanceCount, totalDays) => `${attendanceCount} / ${totalDays} days attended`,
-      dayAria: (day, isAttended) => `Day ${day}: ${isAttended ? 'attended' : 'not attended'}`,
-      dayTitle: (day, isAttended) => `Day ${day} (${isAttended ? 'attended' : 'not attended'})`,
+      dayAria: (date, isAttended) => `${date}: ${isAttended ? 'attended' : 'not attended'}`,
+      dayTitle: (date, isAttended) => `${date} (${isAttended ? 'attended' : 'not attended'})`,
     },
     categories: {
       description: 'Practice pronunciation and vocabulary step by step.',
@@ -72,6 +72,82 @@ export const homeTranslations = {
         travel: 'Travel conversation',
         culture: 'K-culture expressions',
         newWord: 'Slang learning',
+      },
+    },
+  },
+  JP: {
+    previewNickname: 'プレビューユーザー',
+    apiPending: {
+      title: 'Home APIは準備中です。',
+      description: '開発用の /home-preview パスでHome UIを確認できます。',
+    },
+    startBanner: {
+      titleLine1: '今日も韓国語の発音',
+      titleLine2: '学習を始めましょうか？',
+      description: '継続的な練習が正確な発音の第一歩です。',
+      action: '学習を始める',
+    },
+    learningStats: {
+      title: '私の学習状況',
+      wordCount: '学習した単語',
+      sentenceCount: '学習した文',
+      completionRate: '学習完了率',
+    },
+    attendance: {
+      title: '学習出席表',
+      summary: (attendanceCount, totalDays) => `${attendanceCount} / ${totalDays}日出席`,
+      dayAria: (date, isAttended) => `${date} ${isAttended ? '出席済み' : '未出席'}`,
+      dayTitle: (date, isAttended) => `${date} ${isAttended ? '(出席済み)' : '(未出席)'}`,
+    },
+    categories: {
+      description: '発音と単語を段階別に練習しましょう。',
+      ready: '準備中',
+      readyAria: (title) => `${title} (準備中)`,
+      titles: {
+        words: '単語学習',
+        sentences: '文学習',
+        drama: 'ドラマのセリフ',
+        travel: '旅行会話',
+        culture: 'Kカルチャー表現',
+        newWord: '新造語学習',
+      },
+    },
+  },
+  CN: {
+    previewNickname: '预览用户',
+    apiPending: {
+      title: 'Home API 正在准备中。',
+      description: '可在开发用 /home-preview 路径查看 Home UI。',
+    },
+    startBanner: {
+      titleLine1: '今天也来学习韩语发音',
+      titleLine2: '现在开始吗？',
+      description: '持续练习是准确发音的第一步。',
+      action: '开始学习',
+    },
+    learningStats: {
+      title: '我的学习情况',
+      wordCount: '已学单词',
+      sentenceCount: '已学句子',
+      completionRate: '学习完成率',
+    },
+    attendance: {
+      title: '学习签到',
+      summary: (attendanceCount, totalDays) => `${attendanceCount} / ${totalDays}天已签到`,
+      dayAria: (date, isAttended) => `${date} ${isAttended ? '已签到' : '未签到'}`,
+      dayTitle: (date, isAttended) => `${date} ${isAttended ? '(已签到)' : '(未签到)'}`,
+    },
+    categories: {
+      description: '分阶段练习发音和单词。',
+      ready: '敬请期待',
+      readyAria: (title) => `${title} (敬请期待)`,
+      titles: {
+        words: '单词学习',
+        sentences: '句子学习',
+        drama: '韩剧台词',
+        travel: '旅行会话',
+        culture: 'K文化表达',
+        newWord: '新造词学习',
       },
     },
   },

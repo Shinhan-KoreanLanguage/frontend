@@ -6,13 +6,6 @@ import StartBanner from './components/StartBanner.jsx'
 import useHomeCopy from './useHomeCopy.js'
 import './Home.css'
 
-const TOTAL_DAYS = 60
-// TODO: 백엔드 명세 확인 후 출석 및 완료율 API 데이터로 교체합니다.
-const PENDING_HOME_MOCK_DATA = {
-  attendanceCount: 12,
-  completionRate: 30,
-}
-
 const CATEGORY_DEFINITIONS = [
   { id: 'words', icon: '📖', path: '/learning/words' },
   { id: 'sentences', icon: '💬', path: '/learning/sentences' },
@@ -22,7 +15,7 @@ const CATEGORY_DEFINITIONS = [
   { id: 'newWord', icon: '⚪', path: '/learning/new-word', isReady: false },
 ]
 
-export function HomeContent({ attendanceCount, copy, learningStats }) {
+export function HomeContent({ attendanceMonths, copy, learningStats }) {
   const categories = CATEGORY_DEFINITIONS.map((category) => ({
     ...category,
     description: copy.categories.description,
@@ -42,9 +35,8 @@ export function HomeContent({ attendanceCount, copy, learningStats }) {
             copy={copy.learningStats}
           />
           <AttendanceGrid
-            attendanceCount={attendanceCount}
+            attendanceMonths={attendanceMonths}
             copy={copy.attendance}
-            totalDays={TOTAL_DAYS}
           />
         </div>
       </div>
@@ -56,16 +48,16 @@ export function HomeContent({ attendanceCount, copy, learningStats }) {
 
 function Home() {
   const copy = useHomeCopy()
-  const homeSummary = useLoaderData()
+  const { attendanceMonths, completionRate, homeSummary } = useLoaderData()
 
   return (
     <HomeContent
-      attendanceCount={PENDING_HOME_MOCK_DATA.attendanceCount}
+      attendanceMonths={attendanceMonths}
       copy={copy}
       learningStats={{
         wordCount: homeSummary.learnedWordCount,
         sentenceCount: homeSummary.practicedSentenceCount,
-        completionRate: PENDING_HOME_MOCK_DATA.completionRate,
+        completionRate,
       }}
     />
   )

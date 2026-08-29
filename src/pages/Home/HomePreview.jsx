@@ -3,7 +3,20 @@ import { HomeContent } from './Home.jsx'
 import useHomeCopy from './useHomeCopy.js'
 
 const HOME_PREVIEW_DATA = {
-  attendanceCount: 12,
+  attendanceMonths: [
+    {
+      year: 2026,
+      month: 7,
+      attendedDates: ['2026-07-01', '2026-07-03'],
+      attendedDayCount: 2,
+    },
+    {
+      year: 2026,
+      month: 8,
+      attendedDates: ['2026-08-02'],
+      attendedDayCount: 1,
+    },
+  ],
   learningStats: {
     wordCount: 150,
     sentenceCount: 45,

@@ -1,5 +1,9 @@
 import { redirect } from 'react-router'
-import { getHomeSummary } from '@/api/homeApi.js'
+import {
+  getCompletionStats,
+  getHomeSummary,
+  getMonthlyAttendance,
+} from '@/api/homeApi.js'
 import { getCurrentUser, UserApiError } from '@/api/userApi.js'
 import { getAccessToken } from '@/auth/accessTokenStore.js'
 import { clearAuthTokens, setAuthTokens } from '@/auth/authSession.js'
@@ -175,8 +179,73 @@ export async function protectedRouteLoader() {
   }
 }
 
-export function homeLoader({ request }) {
-  return getHomeSummary({ signal: request.signal })
+function getHomeAttendanceMonths(now = new Date()) {
+  const currentMonth = {
+    month: now.getMonth() + 1,
+    year: now.getFullYear(),
+  }
+  const previousMonthDate = new Date(
+    currentMonth.year,
+    currentMonth.month - 2,
+    1,
+  )
+
+  return [
+    {
+      month: previousMonthDate.getMonth() + 1,
+      year: previousMonthDate.getFullYear(),
+    },
+    currentMonth,
+  ]
+}
+
+export async function homeLoader({ request }) {
+  const attendanceMonths = getHomeAttendanceMonths()
+  const [summaryResult, completionResult, ...attendanceResults] =
+    await Promise.allSettled([
+      getHomeSummary({ signal: request.signal }),
+      getCompletionStats({ signal: request.signal }),
+      ...attendanceMonths.map(({ month, year }) =>
+        getMonthlyAttendance({ month, signal: request.signal, year }),
+      ),
+    ])
+
+  const abortedResult = [
+    summaryResult,
+    completionResult,
+    ...attendanceResults,
+  ].find((result) => (
+    result.status === 'rejected' &&
+    result.reason instanceof Error &&
+    result.reason.name === 'AbortError'
+  ))
+
+  if (abortedResult) {
+    throw abortedResult.reason
+  }
+
+  return {
+    attendanceMonths: attendanceResults.map((result, index) => (
+      result.status === 'fulfilled'
+        ? result.value
+        : {
+            ...attendanceMonths[index],
+            attendedDates: [],
+            attendedDayCount: 0,
+          }
+    )),
+    completionRate:
+      completionResult.status === 'fulfilled'
+        ? completionResult.value.overallRate
+        : 0,
+    homeSummary:
+      summaryResult.status === 'fulfilled'
+        ? summaryResult.value
+        : {
+            learnedWordCount: 0,
+            practicedSentenceCount: 0,
+          },
+  }
 }
 
 export async function roleRedirectLoader({ request }) {
