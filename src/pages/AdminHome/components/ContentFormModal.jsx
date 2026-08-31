@@ -66,6 +66,7 @@ function ContentFormModal({
   const [audioFile, setAudioFile] = useState(null)
   const [videoFile, setVideoFile] = useState(null)
   const [formError, setFormError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const selectedCategory = categories.find(
     (category) => category.categoryId === Number(formValues.categoryId),
   )
@@ -74,7 +75,7 @@ function ContentFormModal({
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         onClose()
       }
     }
@@ -86,7 +87,7 @@ function ContentFormModal({
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [onClose])
+  }, [isSubmitting, onClose])
 
   const handleFormChange = (event) => {
     const { name, value } = event.target
@@ -149,7 +150,7 @@ function ContentFormModal({
     return ''
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const validationError = validateForm()
 
@@ -170,7 +171,7 @@ function ContentFormModal({
         meaning || pronunciationGuide || nativePronunciation,
     )
 
-    onSubmit({
+    const payload = {
       content: {
         categoryId: Number(formValues.categoryId),
         contentType: formValues.contentType,
@@ -183,14 +184,25 @@ function ContentFormModal({
       },
       audioFile,
       videoFile,
-    })
+    }
+
+    setIsSubmitting(true)
+    setFormError('')
+
+    try {
+      await onSubmit(payload)
+    } catch (error) {
+      setFormError(error.message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
     <div
       className="admin-home__modal-overlay"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !isSubmitting) onClose()
       }}
     >
       <div
@@ -206,6 +218,7 @@ function ContentFormModal({
           <button
             aria-label={`${isEditMode ? '수정' : '추가'} 창 닫기`}
             className="admin-home__modal-close"
+            disabled={isSubmitting}
             onClick={onClose}
             type="button"
           >
@@ -213,8 +226,15 @@ function ContentFormModal({
           </button>
         </div>
 
-        <form className="admin-home__modal-form" onSubmit={handleSubmit}>
-          <div className="admin-home__form-grid">
+        <form
+          aria-busy={isSubmitting}
+          className="admin-home__modal-form"
+          onSubmit={handleSubmit}
+        >
+          <fieldset
+            className="admin-home__form-grid admin-home__modal-fieldset"
+            disabled={isSubmitting}
+          >
             <label className="admin-home__form-field">
               <span>카테고리 *</span>
               <select
@@ -409,7 +429,7 @@ function ContentFormModal({
               />
               <small>mp4, webm, avi, mov</small>
             </label>
-          </div>
+          </fieldset>
 
           {formError && (
             <p className="admin-home__form-error" role="alert">
@@ -420,6 +440,7 @@ function ContentFormModal({
           <div className="admin-home__modal-actions">
             <button
               className="admin-home__modal-cancel"
+              disabled={isSubmitting}
               onClick={onClose}
               type="button"
             >
@@ -427,10 +448,13 @@ function ContentFormModal({
             </button>
             <button
               className="admin-home__modal-submit"
+              disabled={isSubmitting}
               type="submit"
             >
               <FiPlus aria-hidden="true" />
-              {isEditMode ? '콘텐츠 수정' : '콘텐츠 등록'}
+              {isSubmitting
+                ? `${isEditMode ? '수정' : '등록'} 중...`
+                : `콘텐츠 ${isEditMode ? '수정' : '등록'}`}
             </button>
           </div>
         </form>

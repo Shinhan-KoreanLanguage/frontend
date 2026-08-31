@@ -354,6 +354,18 @@
   gap: 18px 20px;
 }
 
+.admin-home__modal-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition: opacity 0.2s ease;
+}
+
+.admin-home__modal-fieldset:disabled {
+  opacity: 0.6;
+}
+
 .admin-home__form-field {
   display: flex;
   flex-direction: column;
@@ -508,6 +520,20 @@
   border: 1.5px solid #2457ad;
   background: #2457ad;
   color: #fff;
+}
+
+.admin-home__modal-close:disabled,
+.admin-home__modal-cancel:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.admin-home__modal-submit:disabled {
+  border-color: #94a3b8;
+  background: #94a3b8;
+  color: #f8fafc;
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 .admin-home button:focus-visible,

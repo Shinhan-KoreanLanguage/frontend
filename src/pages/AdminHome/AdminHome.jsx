@@ -12,6 +12,7 @@ import './AdminHome.css'
 import ContentFormModal from './components/ContentFormModal.jsx'
 import { DIFFICULTY_LABELS, ITEMS_PER_PAGE } from './adminContentData.js'
 import {
+  createAdminContent,
   getAdminCategories,
   getAdminContents,
 } from '@/api/adminContentApi.js'
@@ -28,6 +29,7 @@ function AdminHome() {
   const [totalPages, setTotalPages] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [contentsRefreshKey, setContentsRefreshKey] = useState(0)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editingContent, setEditingContent] = useState(null)
 
@@ -90,7 +92,13 @@ function AdminHome() {
     loadContents()
 
     return () => controller.abort()
-  }, [categoryId, currentPage, debouncedSearchTerm, difficulty])
+  }, [
+    categoryId,
+    contentsRefreshKey,
+    currentPage,
+    debouncedSearchTerm,
+    difficulty,
+  ])
 
   const filteredIds = contents.map(
     (content) => content.learningContentId,
@@ -208,26 +216,14 @@ function AdminHome() {
     setIsCreateModalOpen(false)
   }
 
-  const handleCreateSubmit = ({ content: formValues }) => {
-    const category = categories.find(
-      (item) => item.categoryId === formValues.categoryId,
-    )
-    const learningContentId =
-      Math.max(...contents.map((content) => content.learningContentId), 0) + 1
-    const newContent = {
-      ...formValues,
-      learningContentId,
-      categoryName: category?.name ?? '',
-      categoryType: category?.categoryType ?? '',
-      answerAudioUrl: null,
-      answerVideoUrl: null,
-    }
+  const handleCreateSubmit = async (payload) => {
+    await createAdminContent(payload)
 
-    setContents((previousContents) => [newContent, ...previousContents])
     setCategoryId('')
     setDifficulty('')
     setSearchTerm('')
     setCurrentPage(1)
+    setContentsRefreshKey((key) => key + 1)
     closeCreateModal()
   }
 
