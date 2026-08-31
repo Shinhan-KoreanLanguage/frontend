@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { FiPlus, FiX } from 'react-icons/fi'
-import { MOCK_CATEGORIES } from '../adminContentData.js'
 
 const INITIAL_FORM_VALUES = {
   categoryId: '1',
@@ -36,6 +35,7 @@ const createInitialFormValues = (content) => {
 }
 
 function ContentFormModal({
+  categories,
   initialContent = null,
   mode = 'create',
   onClose,
@@ -48,7 +48,7 @@ function ContentFormModal({
   const [audioFile, setAudioFile] = useState(null)
   const [videoFile, setVideoFile] = useState(null)
   const [formError, setFormError] = useState('')
-  const selectedCategory = MOCK_CATEGORIES.find(
+  const selectedCategory = categories.find(
     (category) => category.categoryId === Number(formValues.categoryId),
   )
   const isCultureCategory = selectedCategory?.categoryType === 'CULTURE'
@@ -80,7 +80,7 @@ function ContentFormModal({
 
   const handleCategoryChange = (event) => {
     const categoryId = event.target.value
-    const category = MOCK_CATEGORIES.find(
+    const category = categories.find(
       (item) => item.categoryId === Number(categoryId),
     )
 
@@ -182,20 +182,20 @@ function ContentFormModal({
                 value={formValues.categoryId}
               >
                 <optgroup label="공부용 학습">
-                  {MOCK_CATEGORIES.filter(
+                  {categories.filter(
                     (category) => category.categoryType === 'BASIC',
                   ).map((category) => (
                     <option key={category.categoryId} value={category.categoryId}>
-                      {category.categoryName}
+                      {category.name}
                     </option>
                   ))}
                 </optgroup>
                 <optgroup label="문화 학습">
-                  {MOCK_CATEGORIES.filter(
+                  {categories.filter(
                     (category) => category.categoryType === 'CULTURE',
                   ).map((category) => (
                     <option key={category.categoryId} value={category.categoryId}>
-                      {category.categoryName}
+                      {category.name}
                     </option>
                   ))}
                 </optgroup>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   FiChevronDown,
   FiChevronLeft,
@@ -10,53 +10,96 @@ import {
 } from 'react-icons/fi'
 import './AdminHome.css'
 import ContentFormModal from './components/ContentFormModal.jsx'
+import { DIFFICULTY_LABELS, ITEMS_PER_PAGE } from './adminContentData.js'
 import {
-  DIFFICULTY_LABELS,
-  INITIAL_CONTENTS,
-  ITEMS_PER_PAGE,
-  MOCK_CATEGORIES,
-} from './adminContentData.js'
+  getAdminCategories,
+  getAdminContents,
+} from '@/api/adminContentApi.js'
 
 function AdminHome() {
-  const [contents, setContents] = useState(() => INITIAL_CONTENTS)
-  const [categoryName, setCategoryName] = useState('')
+  const [contents, setContents] = useState([])
+  const [categories, setCategories] = useState([])
+  const [categoryId, setCategoryId] = useState('')
   const [difficulty, setDifficulty] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editingContent, setEditingContent] = useState(null)
 
-  const normalizedSearchTerm = searchTerm.trim().toLowerCase()
-  const filteredContents = contents.filter((content) => {
-    const matchesCategory =
-      !categoryName || content.categoryName === categoryName
-    const matchesDifficulty =
-      !difficulty || content.difficulty === difficulty
-    const matchesSearch =
-      !normalizedSearchTerm ||
-      content.text.toLowerCase().includes(normalizedSearchTerm) ||
-      content.pronunciationGuide.toLowerCase().includes(normalizedSearchTerm)
+  useEffect(() => {
+    const controller = new AbortController()
 
-    return matchesCategory && matchesDifficulty && matchesSearch
-  })
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredContents.length / ITEMS_PER_PAGE),
-  )
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
-  const paginatedContents = filteredContents.slice(
-    startIndex,
-    startIndex + ITEMS_PER_PAGE,
-  )
-  const filteredIds = filteredContents.map(
+    getAdminCategories({ signal: controller.signal })
+      .then(setCategories)
+      .catch((error) => {
+        if (error.name !== 'AbortError') console.error(error)
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300)
+
+    return () => window.clearTimeout(timer)
+  }, [searchTerm])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadContents() {
+      setIsLoading(true)
+      setLoadError('')
+
+      try {
+        const data = await getAdminContents(
+          {
+            categoryId,
+            difficulty,
+            keyword: debouncedSearchTerm,
+            page: currentPage - 1,
+            size: ITEMS_PER_PAGE,
+            sort: 'contentId,DESC',
+          },
+          { signal: controller.signal },
+        )
+
+        setContents(Array.isArray(data?.content) ? data.content : [])
+        setTotalPages(Math.max(data?.totalPages ?? 0, 1))
+        setSelectedIds(new Set())
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setContents([])
+          setTotalPages(1)
+          setLoadError(error.message)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadContents()
+
+    return () => controller.abort()
+  }, [categoryId, currentPage, debouncedSearchTerm, difficulty])
+
+  const filteredIds = contents.map(
     (content) => content.learningContentId,
   )
   const areAllFilteredContentsSelected =
     filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id))
 
   const handleCategoryChange = (event) => {
-    setCategoryName(event.target.value)
+    setCategoryId(event.target.value)
     setCurrentPage(1)
   }
 
@@ -106,13 +149,6 @@ function AdminHome() {
 
   const deleteContents = (contentIds) => {
     const idsToDelete = new Set(contentIds)
-    const remainingFilteredCount = filteredContents.filter(
-      (content) => !idsToDelete.has(content.learningContentId),
-    ).length
-    const lastAvailablePage = Math.max(
-      1,
-      Math.ceil(remainingFilteredCount / ITEMS_PER_PAGE),
-    )
 
     setContents((previousContents) =>
       previousContents.filter(
@@ -126,7 +162,6 @@ function AdminHome() {
 
       return nextIds
     })
-    setCurrentPage((page) => Math.min(page, lastAvailablePage))
   }
 
   const handleSingleDelete = (content) => {
@@ -174,7 +209,7 @@ function AdminHome() {
   }
 
   const handleCreateSubmit = ({ content: formValues }) => {
-    const category = MOCK_CATEGORIES.find(
+    const category = categories.find(
       (item) => item.categoryId === formValues.categoryId,
     )
     const learningContentId =
@@ -182,14 +217,14 @@ function AdminHome() {
     const newContent = {
       ...formValues,
       learningContentId,
-      categoryName: category?.categoryName ?? '',
+      categoryName: category?.name ?? '',
       categoryType: category?.categoryType ?? '',
       answerAudioUrl: null,
       answerVideoUrl: null,
     }
 
     setContents((previousContents) => [newContent, ...previousContents])
-    setCategoryName('')
+    setCategoryId('')
     setDifficulty('')
     setSearchTerm('')
     setCurrentPage(1)
@@ -197,7 +232,7 @@ function AdminHome() {
   }
 
   const handleEditSubmit = ({ content: formValues }) => {
-    const category = MOCK_CATEGORIES.find(
+    const category = categories.find(
       (item) => item.categoryId === formValues.categoryId,
     )
 
@@ -207,7 +242,7 @@ function AdminHome() {
           ? {
               ...content,
               ...formValues,
-              categoryName: category?.categoryName ?? '',
+              categoryName: category?.name ?? '',
               categoryType: category?.categoryType ?? '',
             }
           : content,
@@ -229,14 +264,14 @@ function AdminHome() {
             <span className="sr-only">카테고리 선택</span>
             <select
               onChange={handleCategoryChange}
-              value={categoryName}
+              value={categoryId}
             >
               <option value="">카테고리 전체</option>
-              <option value="단어 학습">단어 학습</option>
-              <option value="문장 학습">문장 학습</option>
-              <option value="여행 회화">여행 회화</option>
-              <option value="일상 회화">일상 회화</option>
-              <option value="신조어 학습">신조어 학습</option>
+              {categories.map((category) => (
+                <option key={category.categoryId} value={category.categoryId}>
+                  {category.name}
+                </option>
+              ))}
             </select>
             <FiChevronDown
               aria-hidden="true"
@@ -322,8 +357,16 @@ function AdminHome() {
             </tr>
           </thead>
           <tbody>
-            {paginatedContents.length > 0 ? (
-              paginatedContents.map((content) => (
+            {isLoading ? (
+              <tr>
+                <td colSpan="6">콘텐츠를 불러오는 중입니다.</td>
+              </tr>
+            ) : loadError ? (
+              <tr>
+                <td colSpan="6">{loadError}</td>
+              </tr>
+            ) : contents.length > 0 ? (
+              contents.map((content) => (
                 <tr key={content.learningContentId}>
                   <td className="admin-home__checkbox-cell">
                     <input
@@ -402,6 +445,7 @@ function AdminHome() {
 
       {isCreateModalOpen && (
         <ContentFormModal
+          categories={categories}
           onClose={closeCreateModal}
           onSubmit={handleCreateSubmit}
         />
@@ -409,6 +453,7 @@ function AdminHome() {
 
       {editingContent && (
         <ContentFormModal
+          categories={categories}
           initialContent={editingContent}
           mode="edit"
           onClose={closeEditModal}
