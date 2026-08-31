@@ -1,36 +1,53 @@
 import { useEffect, useState } from 'react'
 import { FiPlus, FiX } from 'react-icons/fi'
 
-const INITIAL_FORM_VALUES = {
-  categoryId: '1',
-  contentType: 'WORD',
-  difficulty: 'BEGINNER',
-  text: '',
-  meaning: '',
-  exampleSentence: '',
-  pronunciationGuide: '',
-  standardPronunciationText: '',
-  nativePronunciation: '',
-}
+const TRANSLATION_LANGUAGES = [
+  { code: 'KR', label: '한국어' },
+  { code: 'EN', label: '영어' },
+  { code: 'JP', label: '일본어' },
+  { code: 'CN', label: '중국어' },
+]
 
 const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'm4a'])
 const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'avi', 'mov'])
 
-const createInitialFormValues = (content) => {
-  if (!content) {
-    return INITIAL_FORM_VALUES
-  }
+const createEmptyTranslations = () =>
+  Object.fromEntries(
+    TRANSLATION_LANGUAGES.map(({ code }) => [
+      code,
+      {
+        meaning: '',
+        pronunciationGuide: '',
+        nativePronunciation: '',
+      },
+    ]),
+  )
+
+const createInitialFormValues = (content, categories) => {
+  const translations = createEmptyTranslations()
+
+  content?.translations?.forEach((translation) => {
+    if (!translations[translation.language]) {
+      return
+    }
+
+    translations[translation.language] = {
+      meaning: translation.meaning ?? '',
+      pronunciationGuide: translation.pronunciationGuide ?? '',
+      nativePronunciation: translation.nativePronunciation ?? '',
+    }
+  })
 
   return {
-    categoryId: String(content.categoryId),
-    contentType: content.contentType ?? 'WORD',
-    difficulty: content.difficulty ?? '',
-    text: content.text ?? '',
-    meaning: content.meaning ?? '',
-    exampleSentence: content.exampleSentence ?? '',
-    pronunciationGuide: content.pronunciationGuide ?? '',
-    standardPronunciationText: content.standardPronunciationText ?? '',
-    nativePronunciation: content.nativePronunciation ?? '',
+    categoryId: content
+      ? String(content.categoryId)
+      : String(categories[0]?.categoryId ?? ''),
+    contentType: content?.contentType ?? 'WORD',
+    difficulty: content ? (content.difficulty ?? '') : 'BEGINNER',
+    text: content?.text ?? '',
+    exampleSentence: content?.exampleSentence ?? '',
+    standardPronunciationText: content?.standardPronunciationText ?? '',
+    translations,
   }
 }
 
@@ -43,8 +60,9 @@ function ContentFormModal({
 }) {
   const isEditMode = mode === 'edit'
   const [formValues, setFormValues] = useState(() =>
-    createInitialFormValues(initialContent),
+    createInitialFormValues(initialContent, categories),
   )
+  const [activeLanguage, setActiveLanguage] = useState('EN')
   const [audioFile, setAudioFile] = useState(null)
   const [videoFile, setVideoFile] = useState(null)
   const [formError, setFormError] = useState('')
@@ -94,6 +112,21 @@ function ContentFormModal({
     }))
   }
 
+  const handleTranslationChange = (event) => {
+    const { name, value } = event.target
+
+    setFormValues((previousValues) => ({
+      ...previousValues,
+      translations: {
+        ...previousValues.translations,
+        [activeLanguage]: {
+          ...previousValues.translations[activeLanguage],
+          [name]: value,
+        },
+      },
+    }))
+  }
+
   const getFileExtension = (file) =>
     file?.name.split('.').pop()?.toLowerCase() ?? ''
 
@@ -125,19 +158,28 @@ function ContentFormModal({
       return
     }
 
+    const translations = TRANSLATION_LANGUAGES.map(({ code }) => ({
+      language: code,
+      meaning: formValues.translations[code].meaning.trim(),
+      pronunciationGuide:
+        formValues.translations[code].pronunciationGuide.trim(),
+      nativePronunciation:
+        formValues.translations[code].nativePronunciation.trim(),
+    })).filter(
+      ({ meaning, pronunciationGuide, nativePronunciation }) =>
+        meaning || pronunciationGuide || nativePronunciation,
+    )
+
     onSubmit({
       content: {
-        ...formValues,
         categoryId: Number(formValues.categoryId),
-        // TODO(API): 백엔드에 문화 학습 difficulty=null 허용 여부 확인 필요.
+        contentType: formValues.contentType,
         difficulty: isCultureCategory ? null : formValues.difficulty,
         text: formValues.text.trim(),
-        meaning: formValues.meaning.trim(),
         exampleSentence: formValues.exampleSentence.trim(),
-        pronunciationGuide: formValues.pronunciationGuide.trim(),
         standardPronunciationText:
           formValues.standardPronunciationText.trim(),
-        nativePronunciation: formValues.nativePronunciation.trim(),
+        translations,
       },
       audioFile,
       videoFile,
@@ -249,16 +291,6 @@ function ContentFormModal({
             </label>
 
             <label className="admin-home__form-field">
-              <span>의미</span>
-              <input
-                name="meaning"
-                onChange={handleFormChange}
-                placeholder="텍스트의 의미"
-                value={formValues.meaning}
-              />
-            </label>
-
-            <label className="admin-home__form-field">
               <span>표준 발음 표기</span>
               <input
                 name="standardPronunciationText"
@@ -278,26 +310,77 @@ function ContentFormModal({
               />
             </label>
 
-            <label className="admin-home__form-field admin-home__form-field--wide">
-              <span>발음 가이드</span>
-              <textarea
-                name="pronunciationGuide"
-                onChange={handleFormChange}
-                placeholder="학습자를 위한 발음 방법을 입력하세요."
-                rows="2"
-                value={formValues.pronunciationGuide}
-              />
-            </label>
+            <section className="admin-home__translation-section">
+              <div className="admin-home__translation-heading">
+                <h3>언어별 번역</h3>
+              </div>
 
-            <label className="admin-home__form-field admin-home__form-field--wide">
-              <span>원어민 발음 표기</span>
-              <input
-                name="nativePronunciation"
-                onChange={handleFormChange}
-                placeholder="예: sa-gwa"
-                value={formValues.nativePronunciation}
-              />
-            </label>
+              <div
+                aria-label="번역 언어 선택"
+                className="admin-home__translation-tabs"
+                role="tablist"
+              >
+                {TRANSLATION_LANGUAGES.map(({ code, label }) => (
+                  <button
+                    aria-controls="translation-fields"
+                    aria-selected={activeLanguage === code}
+                    className={`admin-home__translation-tab${
+                      activeLanguage === code ? ' is-active' : ''
+                    }`}
+                    key={code}
+                    onClick={() => setActiveLanguage(code)}
+                    role="tab"
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                aria-label={`${activeLanguage} 번역 입력`}
+                className="admin-home__translation-fields"
+                id="translation-fields"
+                role="tabpanel"
+              >
+                <label className="admin-home__form-field">
+                  <span>뜻</span>
+                  <input
+                    name="meaning"
+                    onChange={handleTranslationChange}
+                    placeholder="선택한 언어로 뜻을 입력하세요."
+                    value={formValues.translations[activeLanguage].meaning}
+                  />
+                </label>
+
+                <label className="admin-home__form-field">
+                  <span>모국어 발음 표기</span>
+                  <input
+                    name="nativePronunciation"
+                    onChange={handleTranslationChange}
+                    placeholder="예: sa-gwa"
+                    value={
+                      formValues.translations[activeLanguage]
+                        .nativePronunciation
+                    }
+                  />
+                </label>
+
+                <label className="admin-home__form-field admin-home__form-field--wide">
+                  <span>발음 도움말</span>
+                  <textarea
+                    name="pronunciationGuide"
+                    onChange={handleTranslationChange}
+                    placeholder="선택한 언어로 발음 방법을 입력하세요."
+                    rows="2"
+                    value={
+                      formValues.translations[activeLanguage]
+                        .pronunciationGuide
+                    }
+                  />
+                </label>
+              </div>
+            </section>
 
             <label className="admin-home__form-field">
               <span>원어민 음성 파일 {isEditMode ? '(선택)' : '*'}</span>
