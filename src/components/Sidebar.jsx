@@ -2,38 +2,38 @@ import { NavLink } from 'react-router'
 import './Sidebar.css'
 
 const MENU_ITEMS = [
-  { title: '홈', icon: '🏠', path: '/home' },
-  { title: '공부용 학습', icon: '📖', path: '/learning/words' },
-  { title: '문화 학습', icon: '🌐', path: '/learning/culture' },
-  { title: '게임', icon: '🎮', path: '/game' },
-  { title: '오답 정리', icon: '📝', path: '/wrong-notes', isReady: false },
-  { title: '통계', icon: '📊', path: '/stats', isReady: false },
+  { id: 'home', icon: '🏠', path: '/home' },
+  { id: 'study', icon: '📖', path: '/learning/words' },
+  { id: 'culture', icon: '🌐', path: '/learning/culture' },
+  { id: 'game', icon: '🎮', path: '/game' },
+  { id: 'wrongNotes', icon: '📝', path: '/wrong-notes', isReady: false },
+  { id: 'statistics', icon: '📊', path: '/stats', isReady: false },
 ]
 
-function MenuItemContent({ item }) {
+function MenuItemContent({ copy, item }) {
   return (
     <>
       <span aria-hidden="true" className="sidebar-icon">{item.icon}</span>
-      <span>{item.title}</span>
-      {item.isReady === false && <span className="sidebar-status">준비 중</span>}
+      <span>{copy.menu[item.id]}</span>
+      {item.isReady === false && <span className="sidebar-status">{copy.ready}</span>}
     </>
   )
 }
 
-function Sidebar() {
+function Sidebar({ copy }) {
   return (
     <aside className="app-sidebar">
-      <nav aria-label="주요 메뉴" className="sidebar-nav">
+      <nav aria-label={copy.navigationAria} className="sidebar-nav">
         {MENU_ITEMS.map((item) =>
           item.isReady === false ? (
             <button
-              aria-label={`${item.title} (준비 중)`}
+              aria-label={`${copy.menu[item.id]} (${copy.ready})`}
               className="sidebar-nav-item sidebar-nav-item--disabled"
               disabled
               key={item.path}
               type="button"
             >
-              <MenuItemContent item={item} />
+              <MenuItemContent copy={copy} item={item} />
             </button>
           ) : (
             <NavLink
@@ -43,7 +43,7 @@ function Sidebar() {
               key={item.path}
               to={item.path}
             >
-              <MenuItemContent item={item} />
+              <MenuItemContent copy={copy} item={item} />
             </NavLink>
           ),
         )}
