@@ -148,6 +148,12 @@
   font-weight: 500;
 }
 
+.admin-home__selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .admin-home input[type='checkbox'] {
   width: 32px;
   height: 32px;
@@ -169,6 +175,29 @@
 .admin-home__bulk-delete:disabled {
   cursor: not-allowed;
   opacity: 0.82;
+}
+
+.admin-home__bulk-delete:not(:disabled) {
+  border-color: #c90f1a;
+  background: #c90f1a;
+  cursor: pointer;
+}
+
+.admin-home__clear-selection {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid #cbd1da;
+  border-radius: 14px;
+  background: #fff;
+  color: #475569;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-home__clear-selection:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .admin-home__action-error {

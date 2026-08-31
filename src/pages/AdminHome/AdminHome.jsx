@@ -14,6 +14,7 @@ import { DIFFICULTY_LABELS, ITEMS_PER_PAGE } from './adminContentData.js'
 import {
   createAdminContent,
   deleteAdminContent,
+  deleteAdminContents,
   getAdminCategories,
   getAdminContents,
   updateAdminContent,
@@ -33,6 +34,7 @@ function AdminHome() {
   const [loadError, setLoadError] = useState('')
   const [contentsRefreshKey, setContentsRefreshKey] = useState(0)
   const [deletingId, setDeletingId] = useState(null)
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false)
   const [actionError, setActionError] = useState('')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editingContent, setEditingContent] = useState(null)
@@ -79,7 +81,6 @@ function AdminHome() {
 
         setContents(Array.isArray(data?.content) ? data.content : [])
         setTotalPages(Math.max(data?.totalPages ?? 0, 1))
-        setSelectedIds(new Set())
       } catch (error) {
         if (error.name !== 'AbortError') {
           setContents([])
@@ -109,9 +110,11 @@ function AdminHome() {
   )
   const areAllFilteredContentsSelected =
     filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id))
+  const isDeletePending = deletingId !== null || isBulkDeleting
 
   const handleCategoryChange = (event) => {
     setCategoryId(event.target.value)
+    setSelectedIds(new Set())
     setCurrentPage(1)
   }
 
@@ -122,6 +125,7 @@ function AdminHome() {
 
   const handleSearchChange = (event) => {
     setSearchTerm(event.target.value)
+    setSelectedIds(new Set())
     setCurrentPage(1)
   }
 
@@ -159,23 +163,6 @@ function AdminHome() {
     updateSelection(filteredIds, !areAllFilteredContentsSelected)
   }
 
-  const deleteContents = (contentIds) => {
-    const idsToDelete = new Set(contentIds)
-
-    setContents((previousContents) =>
-      previousContents.filter(
-        (content) => !idsToDelete.has(content.learningContentId),
-      ),
-    )
-    setSelectedIds((previousIds) => {
-      const nextIds = new Set(previousIds)
-
-      contentIds.forEach((contentId) => nextIds.delete(contentId))
-
-      return nextIds
-    })
-  }
-
   const handleSingleDelete = async (content) => {
     const isConfirmed = window.confirm(
       `"${content.text}" 콘텐츠를 삭제하시겠습니까?`,
@@ -190,6 +177,11 @@ function AdminHome() {
 
     try {
       await deleteAdminContent(content.learningContentId)
+      setSelectedIds((previousIds) => {
+        const nextIds = new Set(previousIds)
+        nextIds.delete(content.learningContentId)
+        return nextIds
+      })
 
       if (contents.length === 1 && currentPage > 1) {
         setCurrentPage((page) => page - 1)
@@ -203,20 +195,48 @@ function AdminHome() {
     }
   }
 
-  const handleSelectedDelete = () => {
+  const handleSelectedDelete = async () => {
     if (selectedIds.size === 0) {
       return
     }
 
+    const contentIds = [...selectedIds]
+    const selectedCurrentPageCount = contents.filter((content) =>
+      selectedIds.has(content.learningContentId),
+    ).length
     const isConfirmed = window.confirm(
-      `선택한 ${selectedIds.size}개 콘텐츠를 삭제하시겠습니까?`,
+      `현재 화면에 보이지 않는 선택 항목을 포함하여 총 ${contentIds.length}개 콘텐츠를 삭제하시겠습니까?`,
     )
 
     if (!isConfirmed) {
       return
     }
 
-    deleteContents([...selectedIds])
+    setIsBulkDeleting(true)
+    setActionError('')
+
+    try {
+      await deleteAdminContents(contentIds)
+      setSelectedIds(new Set())
+
+      if (
+        contents.length > 0 &&
+        selectedCurrentPageCount === contents.length &&
+        currentPage > 1
+      ) {
+        setCurrentPage((page) => page - 1)
+      } else {
+        setContentsRefreshKey((key) => key + 1)
+      }
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setIsBulkDeleting(false)
+    }
+  }
+
+  const clearSelection = () => {
+    setSelectedIds(new Set())
   }
 
   const openCreateModal = () => {
@@ -329,22 +349,36 @@ function AdminHome() {
         <label className="admin-home__select-all">
           <input
             checked={areAllFilteredContentsSelected}
-            disabled={filteredIds.length === 0}
+            disabled={filteredIds.length === 0 || isDeletePending}
             onChange={handleFilteredSelection}
             type="checkbox"
           />
           <span>전체 선택</span>
         </label>
 
-        <button
-          className="admin-home__bulk-delete"
-          disabled={selectedIds.size === 0 || deletingId !== null}
-          onClick={handleSelectedDelete}
-          type="button"
-        >
-          <FiTrash2 aria-hidden="true" />
-          선택한 {selectedIds.size}개 삭제
-        </button>
+        <div className="admin-home__selection-actions">
+          {selectedIds.size > 0 && (
+            <button
+              className="admin-home__clear-selection"
+              disabled={isDeletePending}
+              onClick={clearSelection}
+              type="button"
+            >
+              선택 초기화
+            </button>
+          )}
+          <button
+            className="admin-home__bulk-delete"
+            disabled={selectedIds.size === 0 || isDeletePending}
+            onClick={handleSelectedDelete}
+            type="button"
+          >
+            <FiTrash2 aria-hidden="true" />
+            {isBulkDeleting
+              ? '삭제 중...'
+              : `선택한 ${selectedIds.size}개 삭제`}
+          </button>
+        </div>
       </div>
 
       {actionError && (
@@ -383,6 +417,7 @@ function AdminHome() {
                     <input
                       aria-label={`${content.text} 선택`}
                       checked={selectedIds.has(content.learningContentId)}
+                      disabled={isDeletePending}
                       onChange={() =>
                         handleItemSelection(content.learningContentId)
                       }
@@ -397,7 +432,7 @@ function AdminHome() {
                     <div className="admin-home__row-actions">
                       <button
                         className="admin-home__edit-button"
-                        disabled={deletingId !== null}
+                        disabled={isDeletePending}
                         onClick={() => openEditModal(content)}
                         type="button"
                       >
@@ -406,7 +441,7 @@ function AdminHome() {
                       </button>
                       <button
                         className="admin-home__delete-button"
-                        disabled={deletingId !== null}
+                        disabled={isDeletePending}
                         onClick={() => handleSingleDelete(content)}
                         type="button"
                       >
