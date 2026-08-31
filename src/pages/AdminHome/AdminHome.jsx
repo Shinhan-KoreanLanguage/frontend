@@ -13,6 +13,7 @@ import ContentFormModal from './components/ContentFormModal.jsx'
 import { DIFFICULTY_LABELS, ITEMS_PER_PAGE } from './adminContentData.js'
 import {
   createAdminContent,
+  deleteAdminContent,
   getAdminCategories,
   getAdminContents,
   updateAdminContent,
@@ -31,6 +32,8 @@ function AdminHome() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [contentsRefreshKey, setContentsRefreshKey] = useState(0)
+  const [deletingId, setDeletingId] = useState(null)
+  const [actionError, setActionError] = useState('')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editingContent, setEditingContent] = useState(null)
 
@@ -173,7 +176,7 @@ function AdminHome() {
     })
   }
 
-  const handleSingleDelete = (content) => {
+  const handleSingleDelete = async (content) => {
     const isConfirmed = window.confirm(
       `"${content.text}" 콘텐츠를 삭제하시겠습니까?`,
     )
@@ -182,7 +185,22 @@ function AdminHome() {
       return
     }
 
-    deleteContents([content.learningContentId])
+    setDeletingId(content.learningContentId)
+    setActionError('')
+
+    try {
+      await deleteAdminContent(content.learningContentId)
+
+      if (contents.length === 1 && currentPage > 1) {
+        setCurrentPage((page) => page - 1)
+      } else {
+        setContentsRefreshKey((key) => key + 1)
+      }
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   const handleSelectedDelete = () => {
@@ -320,7 +338,7 @@ function AdminHome() {
 
         <button
           className="admin-home__bulk-delete"
-          disabled={selectedIds.size === 0}
+          disabled={selectedIds.size === 0 || deletingId !== null}
           onClick={handleSelectedDelete}
           type="button"
         >
@@ -328,6 +346,12 @@ function AdminHome() {
           선택한 {selectedIds.size}개 삭제
         </button>
       </div>
+
+      {actionError && (
+        <p className="admin-home__action-error" role="alert">
+          {actionError}
+        </p>
+      )}
 
       <div className="admin-home__table-wrap">
         <table className="admin-home__table">
@@ -373,6 +397,7 @@ function AdminHome() {
                     <div className="admin-home__row-actions">
                       <button
                         className="admin-home__edit-button"
+                        disabled={deletingId !== null}
                         onClick={() => openEditModal(content)}
                         type="button"
                       >
@@ -381,11 +406,14 @@ function AdminHome() {
                       </button>
                       <button
                         className="admin-home__delete-button"
+                        disabled={deletingId !== null}
                         onClick={() => handleSingleDelete(content)}
                         type="button"
                       >
                         <FiTrash2 aria-hidden="true" />
-                        삭제
+                        {deletingId === content.learningContentId
+                          ? '삭제 중...'
+                          : '삭제'}
                       </button>
                     </div>
                   </td>
