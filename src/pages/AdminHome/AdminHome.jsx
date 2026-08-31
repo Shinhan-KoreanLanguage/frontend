@@ -15,6 +15,7 @@ import {
   createAdminContent,
   getAdminCategories,
   getAdminContents,
+  updateAdminContent,
 } from '@/api/adminContentApi.js'
 
 function AdminHome() {
@@ -227,23 +228,13 @@ function AdminHome() {
     closeCreateModal()
   }
 
-  const handleEditSubmit = ({ content: formValues }) => {
-    const category = categories.find(
-      (item) => item.categoryId === formValues.categoryId,
+  const handleEditSubmit = async (payload) => {
+    await updateAdminContent(
+      editingContent.learningContentId,
+      payload,
     )
 
-    setContents((previousContents) =>
-      previousContents.map((content) =>
-        content.learningContentId === editingContent.learningContentId
-          ? {
-              ...content,
-              ...formValues,
-              categoryName: category?.name ?? '',
-              categoryType: category?.categoryType ?? '',
-            }
-          : content,
-      ),
-    )
+    setContentsRefreshKey((key) => key + 1)
     closeEditModal()
   }
 
