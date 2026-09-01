@@ -5,11 +5,11 @@ import {
   FiMessageSquare,
   FiRefreshCw,
 } from 'react-icons/fi'
+import { useLoaderData } from 'react-router'
 import './Stats.css'
 import AccuracyChart from './components/AccuracyChart.jsx'
-import { MOCK_STATS } from './statsMockData.js'
 
-function SummaryCard({ count, icon: Icon, title, variant }) {
+function SummaryCard({ count, error, icon: Icon, title, variant }) {
   return (
     <article className="stats__summary-card">
       <span
@@ -21,17 +21,35 @@ function SummaryCard({ count, icon: Icon, title, variant }) {
 
       <div>
         <h2>{title}</h2>
-        <strong
-          className={`stats__summary-count stats__summary-count--${variant}`}
-        >
-          {count.toLocaleString()}개
-        </strong>
+
+        {error ? (
+          <p className="stats__summary-error" role="alert">
+            불러오기 실패
+          </p>
+        ) : (
+          <strong
+            className={`stats__summary-count stats__summary-count--${variant}`}
+          >
+            {count.toLocaleString()}개
+          </strong>
+        )}
       </div>
     </article>
   )
 }
 
-function ProgressChart({ progress }) {
+function ProgressChart({ error, progress }) {
+  if (error) {
+    return (
+      <article className="stats__panel stats__progress">
+        <h2>전체 학습률</h2>
+        <p className="stats__state stats__state--error" role="alert">
+          {error}
+        </p>
+      </article>
+    )
+  }
+
   const total = progress.completed + progress.incomplete + progress.needsReview
   const completedAngle = total ? (progress.completed / total) * 360 : 0
   const needsReviewAngle = total
@@ -113,20 +131,30 @@ function ProgressChart({ progress }) {
   )
 }
 
-function WrongAnswerList({ items }) {
+function WrongAnswerList({ error, items }) {
+  const hasItems = items.length > 0
+
   return (
     <aside className="stats__panel stats__wrong-answers">
       <h2>최다 오답 리스트</h2>
 
-      <ol>
-        {items.map((item, index) => (
-          <li key={item.contentId}>
-            <span className="stats__wrong-rank">{index + 1}</span>
-            <span className="stats__wrong-text">{item.text}</span>
-            <strong>{item.wrongCount}회</strong>
-          </li>
-        ))}
-      </ol>
+      {error ? (
+        <p className="stats__state stats__state--error" role="alert">
+          {error}
+        </p>
+      ) : hasItems ? (
+        <ol>
+          {items.map((item, index) => (
+            <li key={item.contentId}>
+              <span className="stats__wrong-rank">{index + 1}</span>
+              <span className="stats__wrong-text">{item.text}</span>
+              <strong>{item.wrongCount}회</strong>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="stats__state">아직 오답 기록이 없습니다.</p>
+      )}
 
       <button
         aria-label="전체 오답 리스트 보기 (준비 중)"
@@ -142,6 +170,8 @@ function WrongAnswerList({ items }) {
 }
 
 function Stats() {
+  const { errors, stats } = useLoaderData()
+
   return (
     <section className="stats-page">
       <header className="stats__heading">
@@ -153,24 +183,35 @@ function Stats() {
         <div className="stats__main">
           <div className="stats__summary">
             <SummaryCard
-              count={MOCK_STATS.learnedWordCount}
+              count={stats.learnedWordCount}
+              error={errors.summary}
               icon={FiBookOpen}
               title="학습한 단어 수"
               variant="word"
             />
             <SummaryCard
-              count={MOCK_STATS.practicedSentenceCount}
+              count={stats.practicedSentenceCount}
+              error={errors.summary}
               icon={FiMessageSquare}
               title="학습한 문장 수"
               variant="sentence"
             />
           </div>
 
-          <AccuracyChart data={MOCK_STATS.accuracyHistory} />
-          <ProgressChart progress={MOCK_STATS.learningProgress} />
+          <AccuracyChart
+            data={stats.accuracyHistory}
+            error={errors.accuracy}
+          />
+          <ProgressChart
+            error={errors.progress}
+            progress={stats.learningProgress}
+          />
         </div>
 
-        <WrongAnswerList items={MOCK_STATS.mostIncorrect} />
+        <WrongAnswerList
+          error={errors.wrongAnswers}
+          items={stats.mostIncorrect}
+        />
       </div>
     </section>
   )

@@ -138,13 +138,26 @@
   font-weight: 700;
 }
 
-.stats__empty {
+.stats__state {
   display: grid;
-  height: calc(100% - 28px);
+  flex: 1;
+  min-height: 120px;
   margin: 0;
   color: #7a8495;
   font-size: 14px;
   place-items: center;
+  text-align: center;
+}
+
+.stats__state--error {
+  color: #b42318;
+}
+
+.stats__summary-error {
+  margin: 4px 0 0;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .stats__progress {

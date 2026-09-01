@@ -12,7 +12,8 @@ const CHART_COLOR = '#2476f3'
 
 function getRateDomain(data) {
   const rates = data
-    .map(({ rate }) => Number(rate))
+    .filter(({ rate }) => rate !== null)
+    .map(({ rate }) => rate)
     .filter((rate) => Number.isFinite(rate))
 
   if (!rates.length) {
@@ -33,14 +34,40 @@ function getRateDomain(data) {
     : [minimum, maximum]
 }
 
-function AccuracyChart({ data = [] }) {
-  const chartData = data.filter(({ rate }) => Number.isFinite(Number(rate)))
+function normalizeChartData(data) {
+  return data
+    .filter(
+      (item) =>
+        item &&
+        typeof item.label === 'string' &&
+        (item.rate === null || Number.isFinite(Number(item.rate))),
+    )
+    .map((item) => ({
+      ...item,
+      rate: item.rate === null ? null : Number(item.rate),
+    }))
+}
 
-  if (!chartData.length) {
+function AccuracyChart({ data = [], error = '' }) {
+  const chartData = normalizeChartData(data)
+  const hasAccuracyRecord = chartData.some(({ rate }) => rate !== null)
+
+  if (error) {
     return (
       <article className="stats__panel stats__accuracy">
         <h2>정확도 그래프</h2>
-        <p className="stats__empty">아직 학습 기록이 없습니다.</p>
+        <p className="stats__state stats__state--error" role="alert">
+          {error}
+        </p>
+      </article>
+    )
+  }
+
+  if (!chartData.length || !hasAccuracyRecord) {
+    return (
+      <article className="stats__panel stats__accuracy">
+        <h2>정확도 그래프</h2>
+        <p className="stats__state">아직 정확도 기록이 없습니다.</p>
       </article>
     )
   }
@@ -108,7 +135,7 @@ function AccuracyChart({ data = [] }) {
               <LabelList
                 className="stats__chart-rate"
                 dataKey="rate"
-                formatter={(rate) => `${rate}%`}
+                formatter={(rate) => (rate === null ? '' : `${rate}%`)}
                 position="top"
               />
             </Area>
