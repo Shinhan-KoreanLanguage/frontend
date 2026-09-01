@@ -12,6 +12,7 @@ import NotFound from '@/pages/NotFound/NotFound.jsx'
 import OAuthCallback from '@/pages/OAuthCallback/OAuthCallback.jsx'
 import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
 import Signup from '@/pages/Signup/Signup.jsx'
+import Stats from '@/pages/Stats/Stats.jsx'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
@@ -72,6 +73,7 @@ const router = createBrowserRouter([
           { path: 'learning/culture', Component: CultureLearning },
           { path: 'game', Component: Game },
           { path: 'mypage', Component: Mypage },
+          { path: 'stats', Component: Stats },
         ],
       },
       {
