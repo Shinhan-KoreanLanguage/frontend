@@ -168,8 +168,8 @@
   border-radius: 50%;
   background: conic-gradient(
     #2476f3 0 var(--completed-angle),
-    #ff7a00 var(--completed-angle) var(--incomplete-angle),
-    #d7dce5 var(--incomplete-angle) 360deg
+    #ff7a00 var(--completed-angle) var(--needs-review-angle),
+    #d7dce5 var(--needs-review-angle) 360deg
   );
   place-items: center;
 }
@@ -220,11 +220,11 @@
 }
 
 .stats__progress-icon--incomplete {
-  color: #ff7a00;
+  color: #94a3b8;
 }
 
 .stats__progress-icon--review {
-  color: #94a3b8;
+  color: #ff7a00;
 }
 
 .stats__progress-title {

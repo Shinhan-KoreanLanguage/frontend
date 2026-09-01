@@ -34,8 +34,8 @@ function SummaryCard({ count, icon: Icon, title, variant }) {
 function ProgressChart({ progress }) {
   const total = progress.completed + progress.incomplete + progress.needsReview
   const completedAngle = total ? (progress.completed / total) * 360 : 0
-  const incompleteAngle = total
-    ? completedAngle + (progress.incomplete / total) * 360
+  const needsReviewAngle = total
+    ? completedAngle + (progress.needsReview / total) * 360
     : 0
   const progressItems = [
     {
@@ -46,18 +46,18 @@ function ProgressChart({ progress }) {
       variant: 'completed',
     },
     {
-      count: progress.incomplete,
-      description: '정확도 85% 미만으로 아직 완료하지 않은 항목입니다.',
-      icon: FiClock,
-      label: '미완료',
-      variant: 'incomplete',
-    },
-    {
       count: progress.needsReview,
-      description: '이전에 시도했지만 아직 통과하지 못한 항목입니다.',
+      description: '정확도 85% 미만으로 아직 완료하지 않은 항목입니다.',
       icon: FiRefreshCw,
       label: '재학습 필요',
       variant: 'review',
+    },
+    {
+      count: progress.incomplete,
+      description: '아직 한 번도 학습하지 않은 항목입니다.',
+      icon: FiClock,
+      label: '미완료',
+      variant: 'incomplete',
     },
   ]
 
@@ -72,7 +72,7 @@ function ProgressChart({ progress }) {
           role="img"
           style={{
             '--completed-angle': `${completedAngle}deg`,
-            '--incomplete-angle': `${incompleteAngle}deg`,
+            '--needs-review-angle': `${needsReviewAngle}deg`,
           }}
         >
           <div className="stats__donut-center">
