@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { LuBookOpen, LuClock3, LuLoaderCircle, LuMedal, LuMic, LuRotateCcw, LuSquare, LuTarget, LuTrophy, LuVolume2 } from 'react-icons/lu'
 import { useOutletContext } from 'react-router'
 import { finishGame, getMyRanking, getTopRankings, startGame, submitGameWord } from '@/api/gameApi.js'
+import gameImage from '@/assets/images/game.png'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { gameTranslations } from '@/localization/gameTranslations.js'
 
@@ -216,13 +217,12 @@ function PageHeader({ copy, timeLeft }) {
 
 function GameImageSlot({ copy, compact = false }) {
   return (
-    <div className={`relative grid place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-blue-50 via-white to-indigo-50 ${compact ? 'min-h-48' : 'min-h-0 flex-1'}`} data-game-image-slot>
-      <LuClock3 aria-hidden className="absolute left-[10%] top-[18%] text-blue-300" size={compact ? 22 : 28} />
-      <LuVolume2 aria-hidden className="absolute right-[11%] top-[26%] text-indigo-300" size={compact ? 21 : 27} />
-      <LuTarget aria-hidden className="absolute bottom-[16%] left-[16%] text-amber-300" size={compact ? 20 : 25} />
-      <div className="grid size-32 place-items-center rounded-full border border-dashed border-blue-200 bg-white/70 text-center text-[11px] font-medium text-slate-400" aria-label={copy.gameIllustration} role="img">
-        {copy.gameIllustration}
-      </div>
+    <div className={`grid place-items-center overflow-hidden rounded-lg bg-white ${compact ? 'min-h-48' : 'min-h-0 flex-1'}`} data-game-image-slot>
+      <img
+        alt={copy.gameIllustration}
+        className={`object-contain ${compact ? 'h-52 w-full max-w-[320px]' : 'h-full max-h-[340px] w-full max-w-[520px]'}`}
+        src={gameImage}
+      />
     </div>
   )
 }
