@@ -21,12 +21,6 @@ const FEEDBACK_SECTIONS = [
   { type: 'LENGTH', copyKey: 'duration' },
 ]
 
-const SCORE_SECTIONS = [
-  { key: 'voiceScore', copyKey: 'voiceScore' },
-  { key: 'pitchScore', copyKey: 'pitchScore' },
-  { key: 'lipScore', copyKey: 'lipScore' },
-]
-
 function getRecordingMimeType() {
   const supportedTypes = [
     'audio/webm;codecs=opus',
@@ -67,7 +61,7 @@ function DetailItem({ label, value }) {
   )
 }
 
-function AudioWaveform({ label, url }) {
+function AudioWaveform({ label, unavailableText, url }) {
   const [peaks, setPeaks] = useState([])
 
   useEffect(() => {
@@ -111,15 +105,13 @@ function AudioWaveform({ label, url }) {
   return (
     <div className="rounded-md bg-white/75 p-2">
       {peaks.length > 0 ? (
-        <svg aria-label={label} className="h-12 w-full" preserveAspectRatio="none" role="img" viewBox="0 0 720 48">
+        <svg aria-label={label} className="h-10 w-full" preserveAspectRatio="none" role="img" viewBox="0 0 720 48">
           {peaks.map((peak, index) => {
             const height = Math.max(2, peak * 44)
             return <rect fill="currentColor" height={height} key={index} rx="2" width="5" x={index * 10} y={(48 - height) / 2} />
           })}
         </svg>
-      ) : (
-        <div aria-label={label} className="h-12 rounded bg-slate-50" role="img" />
-      )}
+      ) : url ? null : <p className="py-2 text-center text-xs text-slate-400">{unavailableText}</p>}
       {url && <audio aria-label={label} className="mt-1 h-8 w-full" controls preload="metadata" src={url} />}
     </div>
   )
@@ -187,7 +179,7 @@ function PitchComparisonChart({ copy, highlights, nativePoints, userPoints }) {
       <div className="mt-3 overflow-hidden rounded-md bg-slate-50 p-2">
         <svg
           aria-label={copy.pitchComparison}
-          className="h-36 w-full"
+          className="h-28 w-full"
           preserveAspectRatio="none"
           role="img"
           viewBox="0 0 600 180"
@@ -539,12 +531,8 @@ function PronunciationPractice() {
   }
 
   if (feedback) {
-    const availableScores = SCORE_SECTIONS.filter(
-      ({ key }) => Number.isFinite(feedback[key]),
-    )
-
     return (
-      <section aria-labelledby="feedback-title" className="mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-col pt-2">
+      <section aria-labelledby="feedback-title" className="flex h-full min-h-0 w-full flex-col bg-white pt-1">
         <header className="shrink-0">
           <h1 className="text-2xl font-bold text-slate-950 sm:text-[28px]" id="feedback-title">
             {copy.feedbackTitle}
@@ -554,38 +542,24 @@ function PronunciationPractice() {
           </p>
         </header>
 
-        <div className="mt-4 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4">
-          <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(190px,0.65fr)_minmax(0,1fr)]">
-            <section className="rounded-lg border border-slate-200 p-4" aria-label={copy.recordingComparison}>
-              <div className="space-y-3">
-                <div className="rounded-md bg-blue-50 p-3">
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
+          <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,2.35fr)_minmax(280px,0.8fr)]">
+            <div className="min-w-0 space-y-3">
+              <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(190px,0.65fr)]">
+                <section className="rounded-lg border border-slate-200 p-3" aria-label={copy.recordingComparison}>
+              <div className="grid gap-2">
+                <div className="rounded-md bg-blue-50 p-2.5">
                   <p className="text-xs font-semibold text-blue-700">{copy.referenceAudio}</p>
-                  <div className="mt-2 text-blue-500"><AudioWaveform label={copy.referenceAudio} url={feedback.answerAudioUrl} /></div>
+                  <div className="mt-1.5 text-blue-500"><AudioWaveform label={copy.referenceAudio} unavailableText={copy.mediaUnavailable} url={feedback.answerAudioUrl} /></div>
                 </div>
-                <div className="rounded-md bg-emerald-50 p-3">
+                <div className="rounded-md bg-emerald-50 p-2.5">
                   <p className="text-xs font-semibold text-emerald-700">{copy.userAudio}</p>
-                  <div className="mt-2 text-emerald-500"><AudioWaveform label={copy.userAudio} url={feedback.userAudioUrl} /></div>
+                  <div className="mt-1.5 text-emerald-500"><AudioWaveform label={copy.userAudio} unavailableText={copy.mediaUnavailable} url={feedback.userAudioUrl} /></div>
                 </div>
               </div>
+                </section>
 
-              <div className="mt-3 rounded-md bg-slate-50 p-3 text-xs">
-                <p><span className="font-semibold text-slate-500">{copy.targetText}</span><span className="ml-2 text-slate-900">{feedback.text || content.text}</span></p>
-                {feedback.recognizedText && <p className="mt-1.5"><span className="font-semibold text-slate-500">{copy.recognizedText}</span><span className="ml-2 text-slate-900">{feedback.recognizedText}</span></p>}
-              </div>
-
-              {Array.isArray(feedback.syllableScores) && feedback.syllableScores.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2" aria-label={copy.syllableAnalysis}>
-                  {feedback.syllableScores.map((item, index) => (
-                    <div className={`min-w-12 rounded-md border px-2 py-1 text-center ${item.isWeak ? 'border-red-200 bg-red-50' : 'border-slate-200 bg-white'}`} key={`${item.syllable}-${item.startTime}-${index}`}>
-                      <p className="text-sm font-bold text-slate-950">{item.syllable}</p>
-                      <p className={`text-[11px] font-semibold ${item.isWeak ? 'text-red-600' : 'text-slate-500'}`}>{item.score}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            <section className="flex flex-col items-center justify-center rounded-lg border border-slate-200 p-4 text-center">
+                <section className="flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
               <p className="text-sm font-semibold text-slate-500">{copy.overallScore}</p>
               <p className="mt-2 text-5xl font-bold text-emerald-600">{feedback.accuracy}<span className="ml-1 text-base">{Number.isFinite(feedback.accuracy) ? copy.points : ''}</span></p>
               <p className={`mt-3 rounded-full px-3 py-1 text-xs font-semibold ${feedback.isPassed ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
@@ -594,14 +568,13 @@ function PronunciationPractice() {
               <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                 <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.max(0, Math.min(100, feedback.accuracy ?? 0))}%` }} />
               </div>
-              {availableScores.length > 0 && <div className="mt-4 grid w-full gap-2">
-              {availableScores.map(({ copyKey, key }) => (
-                <div className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2 text-xs" key={key}><span className="font-semibold text-slate-500">{copy[copyKey]}</span><span className="font-bold text-slate-900">{feedback[key]}</span></div>
-              ))}
-              </div>}
-            </section>
+                </section>
+              </div>
 
-            <section className="rounded-lg border border-slate-200 p-3" aria-label={copy.detailedFeedback}>
+              <PitchComparisonChart copy={copy} highlights={feedback.pitchHighlightSegments} nativePoints={feedback.nativePitchData} userPoints={feedback.userPitchData} />
+            </div>
+
+            <section className="h-fit rounded-lg border border-slate-200 p-3" aria-label={copy.detailedFeedback}>
               <h2 className="px-1 text-sm font-bold text-slate-950">{copy.detailedFeedback}</h2>
               <div className="mt-2 grid gap-2">
               {FEEDBACK_SECTIONS.map(({ copyKey, type }) => {
@@ -635,8 +608,6 @@ function PronunciationPractice() {
             </section>
           </div>
 
-          <div className="mt-3"><PitchComparisonChart copy={copy} highlights={feedback.pitchHighlightSegments} nativePoints={feedback.nativePitchData} userPoints={feedback.userPitchData} /></div>
-
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <button
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -669,7 +640,7 @@ function PronunciationPractice() {
   ]
 
   return (
-    <section aria-labelledby="practice-title" className="mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-col pt-2">
+    <section aria-labelledby="practice-title" className="mx-auto flex h-full min-h-0 w-full max-w-[1128px] flex-col pt-1">
       <header className="shrink-0">
         <h1 className="text-2xl font-bold text-slate-950 sm:text-[28px]" id="practice-title">
           {copy.title}
@@ -679,8 +650,8 @@ function PronunciationPractice() {
         </p>
       </header>
 
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4">
-        <div className="grid gap-3 lg:grid-cols-3">
+      <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3">
+        <div className="grid gap-3 lg:grid-cols-[1.05fr_0.9fr_0.85fr]">
           <section className="rounded-lg border border-slate-200 p-3" aria-labelledby="reference-media-title">
             <h3 className="text-sm font-bold text-slate-950" id="reference-media-title">{copy.referenceVideo}</h3>
             {content.answerVideoUrl ? (
@@ -689,8 +660,8 @@ function PronunciationPractice() {
               <div className="mt-2 grid aspect-video w-full place-items-center rounded-md bg-slate-100 text-xs text-slate-400">{copy.mediaUnavailable}</div>
             )}
             <div className="mt-3 rounded-lg border border-slate-200 p-3">
-              <p className="text-xs font-semibold text-slate-700">{copy.referenceAudio}</p>
-              <div className="mt-2 text-blue-500"><AudioWaveform label={copy.referenceAudio} url={content.answerAudioUrl} /></div>
+              <p className="text-xs font-semibold text-slate-700">{copy.referenceWaveform}</p>
+              <div className="mt-1.5 text-blue-500"><AudioWaveform label={copy.referenceAudio} unavailableText={copy.mediaUnavailable} url={content.answerAudioUrl} /></div>
             </div>
           </section>
 
@@ -740,7 +711,7 @@ function PronunciationPractice() {
 
           <div className="rounded-lg border border-slate-200 p-3">
             <dl className="grid gap-2">
-              {detailItems.slice(0, 3).map(({ label, value }) => <DetailItem key={label} label={label} value={value} />)}
+              {detailItems.slice(0, 2).map(({ label, value }) => <DetailItem key={label} label={label} value={value} />)}
               <DetailItem label={copy.koreanPronunciation} value={content.standardPronunciationText} />
             </dl>
           </div>
