@@ -132,8 +132,12 @@ function ContentFormModal({
     file?.name.split('.').pop()?.toLowerCase() ?? ''
 
   const validateForm = () => {
-    if (!formValues.categoryId || !formValues.text.trim()) {
-      return '카테고리와 학습 텍스트를 입력해 주세요.'
+    if (
+      !formValues.categoryId ||
+      !formValues.contentType ||
+      !formValues.text.trim()
+    ) {
+      return '카테고리, 콘텐츠 유형, 학습 텍스트를 입력해 주세요.'
     }
     if (!isEditMode && (!audioFile || !videoFile)) {
       return '음성 파일과 영상 파일을 모두 선택해 주세요.'
@@ -147,20 +151,22 @@ function ContentFormModal({
 
     const incompleteTranslation = TRANSLATION_LANGUAGES.find(({ code }) => {
       const translation = formValues.translations[code]
-      const hasAnyValue =
-        translation.meaning.trim() ||
-        translation.pronunciationGuide.trim() ||
-        translation.nativePronunciation.trim()
-
       return (
-        hasAnyValue &&
-        (!translation.meaning.trim() ||
-          !translation.pronunciationGuide.trim())
+        !translation.meaning.trim() ||
+        !translation.pronunciationGuide.trim() ||
+        (code !== 'KR' && !translation.nativePronunciation.trim())
       )
     })
 
     if (incompleteTranslation) {
-      return `${incompleteTranslation.label} 번역의 뜻과 발음 도움말을 모두 입력해 주세요.`
+      return `${incompleteTranslation.label} 번역의 필수 항목을 모두 입력해 주세요.`
+    }
+
+    if (
+      !formValues.standardPronunciationText.trim() &&
+      !formValues.translations.KR.nativePronunciation.trim()
+    ) {
+      return '표준 발음 표기와 한국어 모국어 발음 표기 중 하나를 입력해 주세요.'
     }
 
     return ''
@@ -326,7 +332,9 @@ function ContentFormModal({
             </label>
 
             <label className="admin-home__form-field">
-              <span>표준 발음 표기</span>
+              <span>
+                표준 발음 표기 * (한국어 발음 표기와 둘 중 하나 필수)
+              </span>
               <input
                 name="standardPronunciationText"
                 onChange={handleFormChange}
@@ -349,7 +357,7 @@ function ContentFormModal({
               <div className="admin-home__translation-heading">
                 <h3>언어별 번역 *</h3>
                 <small>
-                  번역할 언어는 선택 사항이며, 등록하는 언어는 뜻과 발음 도움말이 필수입니다.
+                  한국어·영어·일본어·중국어를 모두 입력해야 합니다.
                 </small>
               </div>
 
@@ -387,16 +395,23 @@ function ContentFormModal({
                     name="meaning"
                     onChange={handleTranslationChange}
                     placeholder="선택한 언어로 뜻을 입력하세요."
+                    required
                     value={formValues.translations[activeLanguage].meaning}
                   />
                 </label>
 
                 <label className="admin-home__form-field">
-                  <span>모국어 발음 표기</span>
+                  <span>
+                    모국어 발음 표기{' '}
+                    {activeLanguage === 'KR'
+                      ? '* (표준 발음 표기와 둘 중 하나 필수)'
+                      : '*'}
+                  </span>
                   <input
                     name="nativePronunciation"
                     onChange={handleTranslationChange}
                     placeholder="예: sa-gwa"
+                    required={activeLanguage !== 'KR'}
                     value={
                       formValues.translations[activeLanguage]
                         .nativePronunciation
@@ -410,6 +425,7 @@ function ContentFormModal({
                     name="pronunciationGuide"
                     onChange={handleTranslationChange}
                     placeholder="선택한 언어로 발음 방법을 입력하세요."
+                    required
                     rows="2"
                     value={
                       formValues.translations[activeLanguage]
