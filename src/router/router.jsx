@@ -13,6 +13,7 @@ import OAuthCallback from '@/pages/OAuthCallback/OAuthCallback.jsx'
 import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
 import Signup from '@/pages/Signup/Signup.jsx'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
+import WrongAnswers from '@/pages/WrongAnswers/WrongAnswers.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
   adminRouteLoader,
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
           { path: 'learning/sentences', Component: SentenceLearning },
           { path: 'learning/culture', Component: CultureLearning },
           { path: 'game', Component: Game },
+          { path: 'wrong-answers', Component: WrongAnswers },
           { path: 'mypage', Component: Mypage },
         ],
       },
