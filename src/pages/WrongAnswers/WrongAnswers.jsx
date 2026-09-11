@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { getWrongAnswers } from '@/api/wrongAnswerApi.js'
 import WrongAnswerCard from './components/WrongAnswerCard.jsx'
+import { MOCK_WRONG_ANSWERS } from './wrongAnswerMocks.js'
 
 const DIFFICULTY_LABELS = {
   BEGINNER: '초급',
@@ -6,101 +10,66 @@ const DIFFICULTY_LABELS = {
   ADVANCED: '고급',
 }
 
-const MOCK_WRONG_ANSWERS = [
-  {
-    wrongId: 1,
-    contentId: 10,
-    categoryName: '단어 학습',
-    contentType: 'WORD',
-    difficulty: 'BEGINNER',
-    text: '안녕하세요',
-    standardPronunciationText: '[안녕하세요]',
-    meaning: 'Hello',
-    wrongCount: 3,
-    lastAccuracy: 58,
-    solved: false,
-    lastAttemptedAt: '2026-09-10T14:20:00',
-  },
-  {
-    wrongId: 2,
-    contentId: 11,
-    categoryName: '단어 학습',
-    contentType: 'WORD',
-    difficulty: 'BEGINNER',
-    text: '감사합니다',
-    standardPronunciationText: '[감사함니다]',
-    meaning: 'Thank you',
-    wrongCount: 2,
-    lastAccuracy: 65,
-    solved: false,
-    lastAttemptedAt: '2026-09-10T13:10:00',
-  },
-  {
-    wrongId: 3,
-    contentId: 12,
-    categoryName: '문장 학습',
-    contentType: 'SENTENCE',
-    difficulty: 'INTERMEDIATE',
-    text: '지하철역이 어디예요?',
-    standardPronunciationText: '[지하철려기 어디예요]',
-    meaning: 'Where is the subway station?',
-    wrongCount: 5,
-    lastAccuracy: 42,
-    solved: false,
-    lastAttemptedAt: '2026-09-09T16:40:00',
-  },
-  {
-    wrongId: 4,
-    contentId: 13,
-    categoryName: '문장 학습',
-    contentType: 'SENTENCE',
-    difficulty: 'BEGINNER',
-    text: '만나서 반갑습니다',
-    standardPronunciationText: '[만나서 반갑씀니다]',
-    meaning: 'Nice to meet you',
-    wrongCount: 2,
-    lastAccuracy: 70,
-    solved: false,
-    lastAttemptedAt: '2026-09-09T11:30:00',
-  },
-  {
-    wrongId: 5,
-    contentId: 14,
-    categoryName: '일상 회화',
-    contentType: 'SENTENCE',
-    difficulty: 'ADVANCED',
-    text: '다시 한번 말씀해 주시겠어요?',
-    standardPronunciationText: '[다시 한번 말씀해 주시게써요]',
-    meaning: 'Could you say that again?',
-    wrongCount: 6,
-    lastAccuracy: 38,
-    solved: false,
-    lastAttemptedAt: '2026-09-08T15:25:00',
-  },
-  {
-    wrongId: 6,
-    contentId: 15,
-    categoryName: '문장 학습',
-    contentType: 'SENTENCE',
-    difficulty: 'INTERMEDIATE',
-    text: '이거 얼마예요?',
-    standardPronunciationText: '[이거 얼마예요]',
-    meaning: 'How much is this?',
-    wrongCount: 4,
-    lastAccuracy: 51,
-    solved: false,
-    lastAttemptedAt: '2026-09-08T10:15:00',
-  },
-]
-
 function getWrongAnswerDescription(item) {
   return item.meaning || item.standardPronunciationText
 }
 
 function WrongAnswers() {
-  const contentItems = MOCK_WRONG_ANSWERS
-  const isLoading = false
-  const errorMessage = ''
+  const [searchParams] = useSearchParams()
+  const [contentItems, setContentItems] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+  const isMockMode =
+    import.meta.env.DEV && searchParams.get('mock') === 'true'
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadWrongAnswers() {
+      setIsLoading(true)
+      setErrorMessage('')
+
+      if (isMockMode) {
+        setContentItems(MOCK_WRONG_ANSWERS)
+        setIsLoading(false)
+        return
+      }
+
+      try {
+        const data = await getWrongAnswers(
+          {
+            tab: 'ALL',
+            solved: false,
+            page: 0,
+            size: 20,
+            sort: 'lastAttemptedAt,DESC',
+          },
+          { signal: controller.signal },
+        )
+
+        setContentItems(data.content)
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          return
+        }
+
+        setContentItems([])
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : '오답 목록을 불러오지 못했습니다.',
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadWrongAnswers()
+
+    return () => controller.abort()
+  }, [isMockMode])
 
   const handleStartLearning = (contentId) => {
     // TODO: 발음 학습 화면이 준비되면 contentId를 전달합니다.

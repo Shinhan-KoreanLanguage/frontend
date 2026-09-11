@@ -1,8 +1,8 @@
 const variantStyles = {
   word: {
-    card: 'min-h-[138px] p-3',
-    title: 'mt-2 truncate text-base',
-    description: 'mt-1 truncate text-sm',
+    card: 'h-[208px] p-3',
+    title: 'mt-3 line-clamp-2 min-h-12 text-base leading-6',
+    description: 'mt-1 line-clamp-2 min-h-10 text-sm leading-5',
   },
   sentence: {
     card: 'h-[208px] p-3',
