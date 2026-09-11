@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import App from '@/App.jsx'
 import MainLayout from '@/layouts/MainLayout.jsx'
 import AdminHome from '@/pages/AdminHome/AdminHome.jsx'
+import CultureContent from '@/pages/CultureLearning/CultureContent.jsx'
 import CultureLearning from '@/pages/CultureLearning/CultureLearning.jsx'
 import Game from '@/pages/Game/Game.jsx'
 import Home from '@/pages/Home/Home.jsx'
@@ -70,6 +71,7 @@ const router = createBrowserRouter([
           { path: 'learning/words', Component: WordLearning },
           { path: 'learning/sentences', Component: SentenceLearning },
           { path: 'learning/culture', Component: CultureLearning },
+          { path: 'learning/culture/:category', Component: CultureContent },
           { path: 'game', Component: Game },
           { path: 'mypage', Component: Mypage },
         ],

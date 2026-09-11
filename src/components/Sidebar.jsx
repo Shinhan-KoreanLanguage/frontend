@@ -3,7 +3,7 @@ import './Sidebar.css'
 
 const MENU_ITEMS = [
   { id: 'home', icon: '🏠', path: '/home' },
-  { id: 'study', icon: '📖', path: '/learning/words' },
+  { id: 'study', icon: '📖', path: '/learning' },
   { id: 'culture', icon: '🌐', path: '/learning/culture' },
   { id: 'game', icon: '🎮', path: '/game' },
   { id: 'wrongNotes', icon: '📝', path: '/wrong-notes', isReady: false },
@@ -40,6 +40,7 @@ function Sidebar({ copy }) {
               className={({ isActive }) =>
                 `sidebar-nav-item${isActive ? ' active' : ''}`
               }
+              end={item.path === '/learning'}
               key={item.path}
               to={item.path}
             >
