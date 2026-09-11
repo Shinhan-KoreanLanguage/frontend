@@ -58,18 +58,38 @@ export async function getWrongAnswers(
   searchParams.set('size', String(size))
   searchParams.append('sort', sort)
 
-  const response = await apiClient(
-    `/api/v1/wrong-answers?${searchParams.toString()}`,
-    { signal },
-  )
+  let response
+
+  try {
+    response = await apiClient(
+      `/api/v1/wrong-answers?${searchParams.toString()}`,
+      { signal },
+    )
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw error
+    }
+
+    throw new WrongAnswerApiError('오답 서버에 연결할 수 없습니다.', {
+      code: 'NETWORK_ERROR',
+      status: 503,
+    })
+  }
 
   const data = await parseApiResponse(
     response,
     '오답 목록을 불러오지 못했습니다.',
   )
 
+  if (!data || !Array.isArray(data.content)) {
+    throw new WrongAnswerApiError('오답 목록 응답이 올바르지 않습니다.', {
+      code: 'INVALID_WRONG_ANSWER_RESPONSE',
+      status: 502,
+    })
+  }
+
   return {
-    content: Array.isArray(data?.content) ? data.content : [],
+    content: data.content,
     page: data?.page ?? page,
     size: data?.size ?? size,
     totalElements: data?.totalElements ?? 0,
