@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 
 function CategoryGrid({ categories, copy }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {categories.map((item) => {
         const CardElement = item.isReady === false ? 'button' : Link
         const navigationProps = item.isReady === false
@@ -12,7 +12,7 @@ function CategoryGrid({ categories, copy }) {
         return (
           <CardElement
             aria-label={item.isReady === false ? copy.readyAria(item.title) : undefined}
-            className={`category-card group flex h-[208px] flex-col items-center justify-between rounded-[16px] border border-gray-100 bg-white p-4 text-center shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600${item.isReady === false ? ' category-card--disabled' : ''}`}
+            className={`category-card group flex min-h-[176px] flex-col items-center justify-between rounded-[16px] border border-gray-100 bg-white p-4 text-center shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:min-h-[190px] xl:h-[208px]${item.isReady === false ? ' category-card--disabled' : ''}`}
             key={item.path}
             {...navigationProps}
           >

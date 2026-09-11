@@ -25,7 +25,6 @@ export const homeTranslations = {
       titles: {
         words: '단어 학습',
         sentences: '문장 학습',
-        drama: '드라마 대사',
         travel: '여행 회화',
         culture: 'K-문화 표현',
         newWord: '신조어 학습',
@@ -58,7 +57,6 @@ export const homeTranslations = {
       titles: {
         words: 'Word learning',
         sentences: 'Sentence learning',
-        drama: 'Drama dialogue',
         travel: 'Travel conversation',
         culture: 'K-culture expressions',
         newWord: 'Slang learning',
@@ -91,7 +89,6 @@ export const homeTranslations = {
       titles: {
         words: '単語学習',
         sentences: '文学習',
-        drama: 'ドラマのセリフ',
         travel: '旅行会話',
         culture: 'Kカルチャー表現',
         newWord: '新造語学習',
@@ -124,7 +121,6 @@ export const homeTranslations = {
       titles: {
         words: '单词学习',
         sentences: '句子学习',
-        drama: '韩剧台词',
         travel: '旅行会话',
         culture: 'K文化表达',
         newWord: '新造词学习',
