@@ -135,9 +135,6 @@ function ContentFormModal({
     if (!formValues.categoryId || !formValues.text.trim()) {
       return '카테고리와 학습 텍스트를 입력해 주세요.'
     }
-    if (!isCultureCategory && !formValues.difficulty) {
-      return '공부용 학습 콘텐츠의 난이도를 선택해 주세요.'
-    }
     if (!isEditMode && (!audioFile || !videoFile)) {
       return '음성 파일과 영상 파일을 모두 선택해 주세요.'
     }
@@ -147,6 +144,25 @@ function ContentFormModal({
     if (videoFile && !VIDEO_EXTENSIONS.has(getFileExtension(videoFile))) {
       return '영상 파일은 mp4, webm, avi, mov 형식만 등록할 수 있습니다.'
     }
+
+    const incompleteTranslation = TRANSLATION_LANGUAGES.find(({ code }) => {
+      const translation = formValues.translations[code]
+      const hasAnyValue =
+        translation.meaning.trim() ||
+        translation.pronunciationGuide.trim() ||
+        translation.nativePronunciation.trim()
+
+      return (
+        hasAnyValue &&
+        (!translation.meaning.trim() ||
+          !translation.pronunciationGuide.trim())
+      )
+    })
+
+    if (incompleteTranslation) {
+      return `${incompleteTranslation.label} 번역의 뜻과 발음 도움말을 모두 입력해 주세요.`
+    }
+
     return ''
   }
 
@@ -279,12 +295,11 @@ function ContentFormModal({
             </label>
 
             <label className="admin-home__form-field">
-              <span>난이도 {isCultureCategory ? '(해당 없음)' : '*'}</span>
+              <span>난이도 {isCultureCategory ? '(해당 없음)' : '(선택)'}</span>
               <select
                 disabled={isCultureCategory}
                 name="difficulty"
                 onChange={handleFormChange}
-                required={!isCultureCategory}
                 value={formValues.difficulty}
               >
                 {isCultureCategory ? (
@@ -332,7 +347,10 @@ function ContentFormModal({
 
             <section className="admin-home__translation-section">
               <div className="admin-home__translation-heading">
-                <h3>언어별 번역</h3>
+                <h3>언어별 번역 *</h3>
+                <small>
+                  번역할 언어는 선택 사항이며, 등록하는 언어는 뜻과 발음 도움말이 필수입니다.
+                </small>
               </div>
 
               <div
@@ -364,7 +382,7 @@ function ContentFormModal({
                 role="tabpanel"
               >
                 <label className="admin-home__form-field">
-                  <span>뜻</span>
+                  <span>뜻 *</span>
                   <input
                     name="meaning"
                     onChange={handleTranslationChange}
@@ -387,7 +405,7 @@ function ContentFormModal({
                 </label>
 
                 <label className="admin-home__form-field admin-home__form-field--wide">
-                  <span>발음 도움말</span>
+                  <span>발음 도움말 *</span>
                   <textarea
                     name="pronunciationGuide"
                     onChange={handleTranslationChange}
