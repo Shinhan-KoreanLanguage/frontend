@@ -25,7 +25,7 @@ async function parsePronunciationResponse(response, fallbackMessage) {
   return responseBody?.data
 }
 
-function parseJsonArray(value, isValidItem) {
+export function parseJsonArray(value, isValidItem) {
   if (value === null || value === undefined || value === '') return []
 
   try {
@@ -36,7 +36,7 @@ function parseJsonArray(value, isValidItem) {
   }
 }
 
-function isPitchPoint(point) {
+export function isPitchPoint(point) {
   return Number.isFinite(point?.time) && Number.isFinite(point?.pitch)
 }
 
@@ -95,6 +95,12 @@ export async function getPronunciationAttempt(attemptId, { signal } = {}) {
 
   return {
     ...result,
+    feedbacks: Array.isArray(result.feedbacks)
+      ? result.feedbacks.filter((item) => item && typeof item === 'object')
+      : [],
+    syllableScores: Array.isArray(result.syllableScores)
+      ? result.syllableScores.filter((item) => item && typeof item === 'object')
+      : [],
     nativePitchData: parseJsonArray(result.nativePitchData, isPitchPoint),
     pitchHighlightSegments: parseJsonArray(
       result.pitchHighlightSegments,

@@ -1,32 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  LuArrowLeft,
-  LuLoaderCircle,
-  LuMic,
-  LuRotateCcw,
-  LuSquare,
-} from 'react-icons/lu'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { LuArrowLeft, LuLoaderCircle } from 'react-icons/lu'
 import { useNavigate, useOutletContext, useParams } from 'react-router'
 import { getLearningContent } from '@/api/learningApi.js'
 import {
   createPronunciationAttempt,
   getPronunciationAttempt,
+  isPitchPoint,
+  parseJsonArray,
 } from '@/api/pronunciationApi.js'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { pronunciationTranslations } from '@/localization/pronunciationTranslations.js'
-
-const FEEDBACK_SECTIONS = [
-  { type: 'ACCURACY', copyKey: 'accuracy' },
-  { type: 'INTONATION', copyKey: 'intonation' },
-  { type: 'LENGTH', copyKey: 'duration' },
-]
+import FeedbackLayout from './components/FeedbackLayout.jsx'
+import PracticeLayout from './components/PracticeLayout.jsx'
+import { getPitchBounds } from './components/pitchUtils.js'
 
 function getRecordingMimeType() {
   const supportedTypes = [
     'audio/webm;codecs=opus',
     'audio/webm',
     'audio/mp4',
-    'audio/ogg;codecs=opus',
   ]
 
   return supportedTypes.find((type) => MediaRecorder.isTypeSupported(type)) ?? ''
@@ -40,7 +32,6 @@ function getVideoMimeType() {
 
 function getAudioExtension(mimeType) {
   if (mimeType.includes('mp4')) return 'm4a'
-  if (mimeType.includes('ogg')) return 'ogg'
   return 'webm'
 }
 
@@ -48,194 +39,12 @@ function stopMediaStream(stream) {
   stream?.getTracks().forEach((track) => track.stop())
 }
 
-function DetailItem({ label, value }) {
-  if (!value) return null
-
-  return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3">
-      <dt className="text-xs font-semibold text-slate-500">{label}</dt>
-      <dd className="mt-1.5 whitespace-pre-wrap text-sm font-medium leading-6 text-slate-900">
-        {value}
-      </dd>
-    </div>
-  )
-}
-
-function AudioWaveform({ label, unavailableText, url }) {
-  const [peaks, setPeaks] = useState([])
-
-  useEffect(() => {
-    if (!url) return undefined
-
-    const controller = new AbortController()
-    let audioContext
-
-    async function loadWaveform() {
-      try {
-        const response = await fetch(url, { signal: controller.signal })
-        if (!response.ok) return
-        const audioBuffer = await response.arrayBuffer()
-        audioContext = new AudioContext()
-        const decoded = await audioContext.decodeAudioData(audioBuffer)
-        const samples = decoded.getChannelData(0)
-        const barCount = 72
-        const blockSize = Math.max(1, Math.floor(samples.length / barCount))
-        const nextPeaks = Array.from({ length: barCount }, (_, index) => {
-          let peak = 0
-          const start = index * blockSize
-          const end = Math.min(samples.length, start + blockSize)
-          for (let sampleIndex = start; sampleIndex < end; sampleIndex += 1) {
-            peak = Math.max(peak, Math.abs(samples[sampleIndex]))
-          }
-          return peak
-        })
-        setPeaks(nextPeaks)
-      } catch (error) {
-        if (!(error instanceof Error && error.name === 'AbortError')) setPeaks([])
-      }
-    }
-
-    loadWaveform()
-    return () => {
-      controller.abort()
-      audioContext?.close()
-    }
-  }, [url])
-
-  return (
-    <div className="rounded-md bg-white/75 p-2">
-      {peaks.length > 0 ? (
-        <svg aria-label={label} className="h-10 w-full" preserveAspectRatio="none" role="img" viewBox="0 0 720 48">
-          {peaks.map((peak, index) => {
-            const height = Math.max(2, peak * 44)
-            return <rect fill="currentColor" height={height} key={index} rx="2" width="5" x={index * 10} y={(48 - height) / 2} />
-          })}
-        </svg>
-      ) : url ? null : <p className="py-2 text-center text-xs text-slate-400">{unavailableText}</p>}
-      {url && <audio aria-label={label} className="mt-1 h-8 w-full" controls preload="metadata" src={url} />}
-    </div>
-  )
-}
-
-function getFeedbackLevelClass(level) {
-  if (level === 'GOOD') return 'bg-emerald-50 text-emerald-700'
-  if (level === 'WEAK') return 'bg-red-50 text-red-700'
-  return 'bg-amber-50 text-amber-700'
-}
-
-function createPitchPath(points, bounds) {
-  const { maxPitch, maxTime, minPitch, minTime } = bounds
-  const timeRange = maxTime - minTime || 1
-  const pitchRange = maxPitch - minPitch || 1
-
-  return points
-    .map(({ pitch, time }, index) => {
-      const x = ((time - minTime) / timeRange) * 600
-      const y = 160 - ((pitch - minPitch) / pitchRange) * 140
-      return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`
-    })
-    .join(' ')
-}
-
-function PitchComparisonChart({ copy, highlights, nativePoints, userPoints }) {
-  const allPoints = [...nativePoints, ...userPoints]
-  if (allPoints.length === 0) {
-    return (
-      <section className="rounded-lg border border-slate-200 p-4">
-        <h3 className="text-base font-bold text-slate-950">{copy.pitchComparison}</h3>
-        <p className="mt-4 rounded-md bg-slate-50 py-10 text-center text-sm text-slate-500">{copy.pitchDataUnavailable}</p>
-      </section>
-    )
-  }
-
-  const times = allPoints.map(({ time }) => time)
-  const pitches = allPoints.map(({ pitch }) => pitch)
-  const bounds = {
-    maxPitch: Math.max(...pitches),
-    maxTime: Math.max(...times),
-    minPitch: Math.min(...pitches),
-    minTime: Math.min(...times),
-  }
-  const timeRange = bounds.maxTime - bounds.minTime || 1
-
-  return (
-    <section className="rounded-lg border border-slate-200 p-4" aria-labelledby="pitch-chart-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-base font-bold text-slate-950" id="pitch-chart-title">
-          {copy.pitchComparison}
-        </h3>
-        <div className="flex gap-4 text-xs font-medium text-slate-600">
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2 rounded-full bg-blue-500" />
-            {copy.nativePitch}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
-            {copy.userPitch}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-3 overflow-hidden rounded-md bg-slate-50 p-2">
-        <svg
-          aria-label={copy.pitchComparison}
-          className="h-28 w-full"
-          preserveAspectRatio="none"
-          role="img"
-          viewBox="0 0 600 180"
-        >
-          {highlights.map(({ end, start }, index) => {
-            const x = ((start - bounds.minTime) / timeRange) * 600
-            const width = ((end - start) / timeRange) * 600
-            return (
-              <rect
-                fill="#fee2e2"
-                key={`${start}-${end}-${index}`}
-                opacity="0.7"
-                width={Math.max(width, 2)}
-                x={x}
-                y="0"
-                height="180"
-              />
-            )
-          })}
-          {[40, 80, 120, 160].map((y) => (
-            <line key={y} stroke="#e2e8f0" strokeWidth="1" x1="0" x2="600" y1={y} y2={y} />
-          ))}
-          {nativePoints.length > 0 && (
-            <path
-              d={createPitchPath(nativePoints, bounds)}
-              fill="none"
-              stroke="#3b82f6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="3"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {userPoints.length > 0 && (
-            <path
-              d={createPitchPath(userPoints, bounds)}
-              fill="none"
-              stroke="#10b981"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="3"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-        </svg>
-      </div>
-      {(nativePoints.length === 0 || userPoints.length === 0) && (
-        <p className="mt-2 text-xs text-amber-700">
-          {nativePoints.length === 0 ? copy.nativePitchUnavailable : copy.userPitchUnavailable}
-        </p>
-      )}
-    </section>
-  )
-}
-
 function PronunciationPractice() {
+  const { contentId } = useParams()
+  return <PronunciationPracticeSession key={contentId} />
+}
+
+function PronunciationPracticeSession() {
   const [content, setContent] = useState(null)
   const [contentError, setContentError] = useState('')
   const [feedback, setFeedback] = useState(null)
@@ -252,6 +61,7 @@ function PronunciationPractice() {
   const videoChunksRef = useRef([])
   const videoRecorderRef = useRef(null)
   const isUnmountedRef = useRef(false)
+  const isRequestingMediaRef = useRef(false)
   const { contentId } = useParams()
   const navigate = useNavigate()
   const outletContext = useOutletContext()
@@ -278,10 +88,12 @@ function PronunciationPractice() {
         const nextContent = await getLearningContent(numericContentId, {
           signal: controller.signal,
         })
-        setContent(nextContent)
+        if (!controller.signal.aborted) setContent(nextContent)
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return
-        setContentError(error instanceof Error ? error.message : copy.loadError)
+        if (!controller.signal.aborted) {
+          setContentError(error instanceof Error ? error.message : copy.loadError)
+        }
       } finally {
         if (!controller.signal.aborted) setIsContentLoading(false)
       }
@@ -343,7 +155,7 @@ function PronunciationPractice() {
         signal: controller.signal,
       })
 
-      if (!isUnmountedRef.current) setFeedback(nextFeedback)
+      if (!isUnmountedRef.current && !controller.signal.aborted) setFeedback(nextFeedback)
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return
       if (!isUnmountedRef.current) {
@@ -361,6 +173,7 @@ function PronunciationPractice() {
   const handleStartRecording = async () => {
     if (
       isRecording ||
+      isRequestingMediaRef.current ||
       isAnalyzing ||
       !content ||
       !navigator.mediaDevices?.getUserMedia ||
@@ -376,11 +189,22 @@ function PronunciationPractice() {
     setFeedback(null)
 
     let stream = null
+    isRequestingMediaRef.current = true
 
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+      if (isUnmountedRef.current) {
+        stopMediaStream(stream)
+        return
+      }
       mediaStreamRef.current = stream
       const mimeType = getRecordingMimeType()
+      if (!mimeType) {
+        setRecordingError(copy.microphoneUnsupported)
+        stopMediaStream(stream)
+        mediaStreamRef.current = null
+        return
+      }
       const videoMimeType = getVideoMimeType()
       const audioStream = new MediaStream(stream.getAudioTracks())
       const recorder = mimeType
@@ -404,8 +228,9 @@ function PronunciationPractice() {
         if (!audioStopped || !videoStopped) return
         stopMediaStream(stream)
         mediaStreamRef.current = null
+        if (isUnmountedRef.current) return
         setIsRecording(false)
-        if (isUnmountedRef.current || !audioFile) return
+        if (!audioFile) return
         handleAnalyzeRecording(audioFile, durationMs, videoFile)
       }
 
@@ -417,6 +242,7 @@ function PronunciationPractice() {
         recorder.onstop = null
         videoRecorder.onstop = null
         stopMediaStream(stream)
+        if (isUnmountedRef.current) return
         setIsRecording(false)
         setRecordingError(copy.recordingError)
       }
@@ -477,13 +303,28 @@ function PronunciationPractice() {
     } catch (error) {
       stopMediaStream(stream)
       mediaStreamRef.current = null
+      if (isUnmountedRef.current) return
       const isPermissionDenied =
         error instanceof DOMException &&
         (error.name === 'NotAllowedError' || error.name === 'SecurityError')
 
-      setRecordingError(
-        isPermissionDenied ? copy.microphoneDenied : copy.recordingError,
-      )
+      let permissionMessage = copy.mediaPermissionDenied
+      if (isPermissionDenied && navigator.permissions?.query) {
+        const [microphone, camera] = await Promise.all(
+          ['microphone', 'camera'].map((name) =>
+            navigator.permissions.query({ name }).catch(() => null),
+          ),
+        )
+        if (microphone?.state === 'denied' && camera?.state !== 'denied') {
+          permissionMessage = copy.microphoneDenied
+        } else if (camera?.state === 'denied' && microphone?.state !== 'denied') {
+          permissionMessage = copy.cameraDenied
+        }
+      }
+      if (isUnmountedRef.current) return
+      setRecordingError(isPermissionDenied ? permissionMessage : copy.recordingError)
+    } finally {
+      isRequestingMediaRef.current = false
     }
   }
 
@@ -498,6 +339,16 @@ function PronunciationPractice() {
     setRecordingError('')
     setIsAnalyzing(false)
   }
+
+  const nativePitchPoints = useMemo(() => (
+    parseJsonArray(content?.nativePitchData, isPitchPoint)
+      .sort((first, second) => first.time - second.time)
+  ), [content?.nativePitchData])
+  const nativePitchBounds = getPitchBounds(nativePitchPoints)
+  const feedbackPitchBounds = getPitchBounds([
+    ...(feedback?.nativePitchData ?? []),
+    ...(feedback?.userPitchData ?? []),
+  ])
 
   if (isContentLoading) {
     return (
@@ -532,235 +383,31 @@ function PronunciationPractice() {
 
   if (feedback) {
     return (
-      <section aria-labelledby="feedback-title" className="flex h-full min-h-0 w-full flex-col bg-white pt-1">
-        <header className="shrink-0">
-          <h1 className="text-2xl font-bold text-slate-950 sm:text-[28px]" id="feedback-title">
-            {copy.feedbackTitle}
-          </h1>
-          <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-            {copy.feedbackDescription}
-          </p>
-        </header>
-
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
-          <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,2.35fr)_minmax(280px,0.8fr)]">
-            <div className="min-w-0 space-y-3">
-              <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(190px,0.65fr)]">
-                <section className="rounded-lg border border-slate-200 p-3" aria-label={copy.recordingComparison}>
-              <div className="grid gap-2">
-                <div className="rounded-md bg-blue-50 p-2.5">
-                  <p className="text-xs font-semibold text-blue-700">{copy.referenceAudio}</p>
-                  <div className="mt-1.5 text-blue-500"><AudioWaveform label={copy.referenceAudio} unavailableText={copy.mediaUnavailable} url={feedback.answerAudioUrl} /></div>
-                </div>
-                <div className="rounded-md bg-emerald-50 p-2.5">
-                  <p className="text-xs font-semibold text-emerald-700">{copy.userAudio}</p>
-                  <div className="mt-1.5 text-emerald-500"><AudioWaveform label={copy.userAudio} unavailableText={copy.mediaUnavailable} url={feedback.userAudioUrl} /></div>
-                </div>
-              </div>
-                </section>
-
-                <section className="flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
-              <p className="text-sm font-semibold text-slate-500">{copy.overallScore}</p>
-              <p className="mt-2 text-5xl font-bold text-emerald-600">{feedback.accuracy}<span className="ml-1 text-base">{Number.isFinite(feedback.accuracy) ? copy.points : ''}</span></p>
-              <p className={`mt-3 rounded-full px-3 py-1 text-xs font-semibold ${feedback.isPassed ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
-                {feedback.isPassed ? copy.passed : copy.needsPractice}
-              </p>
-              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.max(0, Math.min(100, feedback.accuracy ?? 0))}%` }} />
-              </div>
-                </section>
-              </div>
-
-              <PitchComparisonChart copy={copy} highlights={feedback.pitchHighlightSegments} nativePoints={feedback.nativePitchData} userPoints={feedback.userPitchData} />
-            </div>
-
-            <section className="h-fit rounded-lg border border-slate-200 p-3" aria-label={copy.detailedFeedback}>
-              <h2 className="px-1 text-sm font-bold text-slate-950">{copy.detailedFeedback}</h2>
-              <div className="mt-2 grid gap-2">
-              {FEEDBACK_SECTIONS.map(({ copyKey, type }) => {
-                const item = feedback.feedbacks?.find((feedbackItem) => feedbackItem.type === type)
-                if (!item) return null
-
-                return (
-                  <article className="rounded-md border border-slate-200 p-3" key={type}>
-                    <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-950">{copy[copyKey]}</h3><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${getFeedbackLevelClass(item.level)}`}>
-                      {copy.feedbackLevels[item.level] ?? item.level}
-                    </span></div>
-                    <p className="mt-2 text-xs leading-5 text-slate-600">{item.content}</p>
-                  </article>
-                )
-              })}
-              </div>
-              {content.pronunciationGuide && (
-                <div className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-3">
-                  <h3 className="text-xs font-bold text-blue-800">{copy.pronunciationGuide}</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">{content.pronunciationGuide}</p>
-                </div>
-              )}
-              {feedback.syllableScores?.some((item) => item.isWeak) && (
-                <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 p-3">
-                  <h3 className="text-xs font-bold text-slate-800">{copy.recommendedPractice}</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">
-                    {feedback.syllableScores.filter((item) => item.isWeak).map((item) => item.syllable).join(', ')}
-                  </p>
-                </div>
-              )}
-            </section>
-          </div>
-
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            onClick={handleBack}
-            type="button"
-          >
-            <LuArrowLeft aria-hidden />
-            {copy.back}
-          </button>
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            onClick={handleRetry}
-            type="button"
-          >
-            <LuRotateCcw aria-hidden />
-            {copy.retry}
-          </button>
-          <button className="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white opacity-50" disabled type="button">{copy.nextContent}</button>
-          </div>
-        </div>
-      </section>
+      <FeedbackLayout
+        copy={copy}
+        content={content}
+        feedback={feedback}
+        pitchBounds={feedbackPitchBounds}
+        handleBack={handleBack}
+        handleRetry={handleRetry}
+      />
     )
   }
 
-  const detailItems = [
-    { label: copy.wordMeaning, value: content.meaning },
-    { label: copy.nativePronunciation, value: content.nativePronunciation },
-    { label: copy.exampleSentence, value: content.exampleSentence },
-    { label: copy.pronunciationGuide, value: content.pronunciationGuide },
-  ]
-
   return (
-    <section aria-labelledby="practice-title" className="mx-auto flex h-full min-h-0 w-full max-w-[1128px] flex-col pt-1">
-      <header className="shrink-0">
-        <h1 className="text-2xl font-bold text-slate-950 sm:text-[28px]" id="practice-title">
-          {copy.title}
-        </h1>
-        <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-          {copy.description}
-        </p>
-      </header>
-
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3">
-        <div className="grid gap-3 lg:grid-cols-[1.05fr_0.9fr_0.85fr]">
-          <section className="rounded-lg border border-slate-200 p-3" aria-labelledby="reference-media-title">
-            <h3 className="text-sm font-bold text-slate-950" id="reference-media-title">{copy.referenceVideo}</h3>
-            {content.answerVideoUrl ? (
-              <video aria-label={copy.referenceVideo} className="mt-2 aspect-video w-full rounded-md bg-slate-100 object-cover" controls preload="metadata" src={content.answerVideoUrl} />
-            ) : (
-              <div className="mt-2 grid aspect-video w-full place-items-center rounded-md bg-slate-100 text-xs text-slate-400">{copy.mediaUnavailable}</div>
-            )}
-            <div className="mt-3 rounded-lg border border-slate-200 p-3">
-              <p className="text-xs font-semibold text-slate-700">{copy.referenceWaveform}</p>
-              <div className="mt-1.5 text-blue-500"><AudioWaveform label={copy.referenceAudio} unavailableText={copy.mediaUnavailable} url={content.answerAudioUrl} /></div>
-            </div>
-          </section>
-
-          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg bg-blue-50/60 p-5 text-center">
-            <p className="text-xs font-semibold text-blue-600">{content.categoryName}</p>
-            <h2 className="mt-4 break-keep text-4xl font-bold text-slate-950">
-              {content.text}
-            </h2>
-            {content.standardPronunciationText && (
-              <p className="mt-3 text-base font-medium text-slate-500">
-                {content.standardPronunciationText}
-              </p>
-            )}
-
-            <button
-              className="mt-7 inline-flex size-20 items-center justify-center rounded-full border-[7px] border-blue-100 bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
-              disabled={isAnalyzing}
-              onClick={handleStartRecording}
-              type="button"
-            >
-              {isAnalyzing ? (
-                <LuLoaderCircle aria-hidden className="animate-spin" size={32} />
-              ) : (
-                <LuMic aria-hidden size={34} />
-              )}
-              <span className="sr-only">
-                {isAnalyzing ? copy.analyzing : copy.startRecording}
-              </span>
-            </button>
-            <p className="mt-3 text-sm font-semibold text-blue-700">
-              {isAnalyzing ? copy.analyzing : copy.startRecording}
-            </p>
-
-            {recordingError && (
-              <div className="mt-5 text-center" role="alert">
-                <p className="text-sm text-red-600">{recordingError}</p>
-                <button
-                  className="mt-2 text-sm font-semibold text-blue-600 underline-offset-4 hover:underline"
-                  onClick={() => setRecordingError('')}
-                  type="button"
-                >
-                  {copy.retryAnalysis}
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-lg border border-slate-200 p-3">
-            <dl className="grid gap-2">
-              {detailItems.slice(0, 2).map(({ label, value }) => <DetailItem key={label} label={label} value={value} />)}
-              <DetailItem label={copy.koreanPronunciation} value={content.standardPronunciationText} />
-            </dl>
-          </div>
-        </div>
-
-        {content.pronunciationGuide && (
-          <div className="mt-3 flex items-start gap-3 rounded-lg border border-blue-300 bg-blue-50 px-4 py-3">
-            <span aria-hidden className="mt-1 size-3 shrink-0 rounded-full bg-blue-600" />
-            <p className="text-sm leading-6 text-slate-700"><strong className="mr-2 text-slate-950">{copy.pronunciationGuide}</strong>{content.pronunciationGuide}</p>
-          </div>
-        )}
-      </div>
-
-      {isRecording && (
-        <div
-          aria-labelledby="recording-modal-title"
-          aria-modal="true"
-          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4"
-          role="dialog"
-        >
-          <div className="w-full max-w-xl rounded-xl bg-white p-5 shadow-xl">
-            <h2 className="text-center text-base font-bold text-blue-600" id="recording-modal-title">
-              {copy.recording}
-            </h2>
-            <video
-              aria-label={copy.webcamPreview}
-              autoPlay
-              className="mt-3 aspect-video w-full rounded-lg bg-slate-950 object-cover"
-              muted
-              playsInline
-              ref={cameraPreviewRef}
-            />
-            <dl className="mt-3 grid gap-2">
-              <DetailItem label={copy.koreanPronunciation} value={content.standardPronunciationText || content.text} />
-              <DetailItem label={copy.nativePronunciation} value={content.nativePronunciation} />
-            </dl>
-            <button
-              autoFocus
-              className="mx-auto mt-4 flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-              onClick={handleStopRecording}
-              type="button"
-            >
-              <LuSquare aria-hidden />
-              {copy.stopRecording}
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
+    <PracticeLayout
+      copy={copy}
+      content={content}
+      nativePitchPoints={nativePitchPoints}
+      nativePitchBounds={nativePitchBounds}
+      isAnalyzing={isAnalyzing}
+      recordingError={recordingError}
+      isRecording={isRecording}
+      cameraPreviewRef={cameraPreviewRef}
+      handleStartRecording={handleStartRecording}
+      handleStopRecording={handleStopRecording}
+      onClearRecordingError={() => setRecordingError('')}
+    />
   )
 }
 
