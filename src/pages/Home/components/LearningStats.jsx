@@ -4,7 +4,7 @@ function LearningStats({ completionRate = 0, copy, sentenceCount = 0, wordCount 
       <h3 className="font-bold text-gray-800 text-sm">
         {copy.title}
       </h3>
-      <div className="grid grid-cols-3 gap-3 text-center">
+      <div className="grid grid-cols-1 gap-2 text-center sm:grid-cols-3 sm:gap-3">
         <div className="bg-blue-50/60 p-3 rounded-xl">
           <p className="text-[11px] text-gray-500 font-medium mb-1">
             {copy.wordCount}

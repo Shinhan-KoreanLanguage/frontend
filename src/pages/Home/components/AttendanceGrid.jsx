@@ -27,7 +27,7 @@ function AttendanceGrid({ attendanceMonths, copy }) {
 
   return (
     <section className="flex min-h-[184px] min-w-0 flex-1 flex-col justify-between rounded-[16px] border border-[#D9D9D9] bg-white p-4">
-      <div className="flex justify-between items-center mb-2">
+      <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-bold text-gray-800 text-sm">
           {copy.title}
         </h3>
