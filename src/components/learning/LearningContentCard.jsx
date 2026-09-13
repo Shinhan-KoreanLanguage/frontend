@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+
 const variantStyles = {
   word: {
     card: 'min-h-[138px] p-3',
@@ -17,9 +19,12 @@ function LearningContentCard({
   description,
   levelLabel,
   title,
+  to,
   variant = 'word',
 }) {
   const styles = variantStyles[variant] ?? variantStyles.word
+  const actionClassName =
+    'mt-auto inline-flex h-8 w-full shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
 
   return (
     <article className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm ${styles.card}`}>
@@ -35,13 +40,15 @@ function LearningContentCard({
         </p>
       )}
 
-      {/* TODO: 실제 학습 화면이 준비되면 학습 시작 동작을 연결합니다. */}
-      <button
-        className="mt-auto h-8 w-full shrink-0 rounded-lg bg-blue-50 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-        type="button"
-      >
-        {actionLabel}
-      </button>
+      {to ? (
+        <Link className={actionClassName} to={to}>
+          {actionLabel}
+        </Link>
+      ) : (
+        <button className={actionClassName} type="button">
+          {actionLabel}
+        </button>
+      )}
     </article>
   )
 }

@@ -9,10 +9,9 @@ import './Home.css'
 const CATEGORY_DEFINITIONS = [
   { id: 'words', icon: '📖', path: '/learning/words' },
   { id: 'sentences', icon: '💬', path: '/learning/sentences' },
-  { id: 'drama', icon: '⚪', path: '/learning/drama', isReady: false },
-  { id: 'travel', icon: '⚪', path: '/learning/travel', isReady: false },
-  { id: 'culture', icon: '⚪', path: '/learning/culture' },
-  { id: 'newWord', icon: '⚪', path: '/learning/new-word', isReady: false },
+  { id: 'travel', icon: '⚪', path: '/learning/culture/travel' },
+  { id: 'culture', icon: '⚪', path: '/learning/culture/k-culture' },
+  { id: 'newWord', icon: '⚪', path: '/learning/culture/slang' },
 ]
 
 export function HomeContent({ attendanceMonths, copy, learningStats }) {
@@ -23,11 +22,11 @@ export function HomeContent({ attendanceMonths, copy, learningStats }) {
   }))
 
   return (
-    <div className="mx-auto w-full max-w-[1128px] min-w-0 space-y-4">
-      <div className="flex min-w-0 flex-col gap-4 lg:flex-row">
+    <div className="mx-auto w-full max-w-[1128px] min-w-0 space-y-3 sm:space-y-4">
+      <div className="flex min-w-0 flex-col gap-3 sm:gap-4 xl:flex-row">
         <StartBanner copy={copy.startBanner} />
 
-        <div className="flex w-full min-w-0 flex-col gap-3 lg:max-w-[450px]">
+        <div className="flex w-full min-w-0 flex-col gap-3 xl:max-w-[450px]">
           <LearningStats
             wordCount={learningStats.wordCount}
             sentenceCount={learningStats.sentenceCount}
