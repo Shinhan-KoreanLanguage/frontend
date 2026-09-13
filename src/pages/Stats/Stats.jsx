@@ -5,11 +5,13 @@ import {
   FiMessageSquare,
   FiRefreshCw,
 } from 'react-icons/fi'
-import { useLoaderData } from 'react-router'
+import { useLoaderData, useOutletContext } from 'react-router'
+import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
+import { statsTranslations } from '@/localization/statsTranslations.js'
 import './Stats.css'
 import AccuracyChart from './components/AccuracyChart.jsx'
 
-function SummaryCard({ count, error, icon: Icon, title, variant }) {
+function SummaryCard({ copy, count, error, icon: Icon, title, variant }) {
   return (
     <article className="stats__summary-card">
       <span
@@ -24,13 +26,13 @@ function SummaryCard({ count, error, icon: Icon, title, variant }) {
 
         {error ? (
           <p className="stats__summary-error" role="alert">
-            불러오기 실패
+            {copy.errorMessage}
           </p>
         ) : (
           <strong
             className={`stats__summary-count stats__summary-count--${variant}`}
           >
-            {count.toLocaleString()}개
+            {copy.count(count)}
           </strong>
         )}
       </div>
@@ -38,13 +40,13 @@ function SummaryCard({ count, error, icon: Icon, title, variant }) {
   )
 }
 
-function ProgressChart({ error, progress }) {
+function ProgressChart({ copy, error, progress }) {
   if (error) {
     return (
       <article className="stats__panel stats__progress">
-        <h2>전체 학습률</h2>
+        <h2>{copy.title}</h2>
         <p className="stats__state stats__state--error" role="alert">
-          {error}
+          {copy.errorMessage}
         </p>
       </article>
     )
@@ -58,34 +60,34 @@ function ProgressChart({ error, progress }) {
   const progressItems = [
     {
       count: progress.completed,
-      description: '정확도 85% 이상으로 완료한 항목입니다.',
+      description: copy.items.completed.description,
       icon: FiCheckCircle,
-      label: '완료한 학습',
+      label: copy.items.completed.label,
       variant: 'completed',
     },
     {
       count: progress.needsReview,
-      description: '정확도 85% 미만으로 아직 완료하지 않은 항목입니다.',
+      description: copy.items.review.description,
       icon: FiRefreshCw,
-      label: '재학습 필요',
+      label: copy.items.review.label,
       variant: 'review',
     },
     {
       count: progress.incomplete,
-      description: '아직 한 번도 학습하지 않은 항목입니다.',
+      description: copy.items.incomplete.description,
       icon: FiClock,
-      label: '미완료',
+      label: copy.items.incomplete.label,
       variant: 'incomplete',
     },
   ]
 
   return (
     <article className="stats__panel stats__progress">
-      <h2>전체 학습률</h2>
+      <h2>{copy.title}</h2>
 
       <div className="stats__progress-content">
         <div
-          aria-label={`전체 학습률 ${progress.overallRate}%`}
+          aria-label={copy.chartAriaLabel(progress.overallRate)}
           className="stats__donut"
           role="img"
           style={{
@@ -95,7 +97,7 @@ function ProgressChart({ error, progress }) {
         >
           <div className="stats__donut-center">
             <strong>{progress.overallRate}%</strong>
-            <span>전체 완료율</span>
+            <span>{copy.overallRateLabel}</span>
           </div>
         </div>
 
@@ -117,7 +119,7 @@ function ProgressChart({ error, progress }) {
                   <div className="stats__progress-title">
                     <strong>{item.label}</strong>
                     <span>
-                      {item.count.toLocaleString()}개 ({percentage}%)
+                      {copy.count(item.count, percentage)}
                     </span>
                   </div>
                   <p>{item.description}</p>
@@ -131,16 +133,16 @@ function ProgressChart({ error, progress }) {
   )
 }
 
-function WrongAnswerList({ error, items }) {
+function WrongAnswerList({ copy, error, items }) {
   const hasItems = items.length > 0
 
   return (
     <aside className="stats__panel stats__wrong-answers">
-      <h2>최다 오답 리스트</h2>
+      <h2>{copy.title}</h2>
 
       {error ? (
         <p className="stats__state stats__state--error" role="alert">
-          {error}
+          {copy.errorMessage}
         </p>
       ) : hasItems ? (
         <ol>
@@ -148,22 +150,22 @@ function WrongAnswerList({ error, items }) {
             <li key={item.contentId}>
               <span className="stats__wrong-rank">{index + 1}</span>
               <span className="stats__wrong-text">{item.text}</span>
-              <strong>{item.wrongCount}회</strong>
+              <strong>{copy.count(item.wrongCount)}</strong>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="stats__state">아직 오답 기록이 없습니다.</p>
+        <p className="stats__state">{copy.emptyMessage}</p>
       )}
 
       <button
-        aria-label="전체 오답 리스트 보기 (준비 중)"
+        aria-label={copy.moreAriaLabel}
         className="stats__wrong-more"
         disabled
         type="button"
       >
-        <span>전체 오답 리스트 보기</span>
-        <span className="stats__wrong-ready">준비 중</span>
+        <span>{copy.moreAction}</span>
+        <span className="stats__wrong-ready">{copy.ready}</span>
       </button>
     </aside>
   )
@@ -171,44 +173,57 @@ function WrongAnswerList({ error, items }) {
 
 function Stats() {
   const { errors, stats } = useLoaderData()
+  const outletContext = useOutletContext()
+  const language = outletContext?.language ?? DEFAULT_LANGUAGE
+  const copy =
+    statsTranslations[language] ?? statsTranslations[DEFAULT_LANGUAGE]
+  const accuracyHistory = stats.accuracyHistory.map((item) => ({
+    ...item,
+    label: copy.accuracy.weekLabel(item.weekNumber),
+  }))
 
   return (
     <section className="stats-page">
       <header className="stats__heading">
-        <h1>나의 학습 통계</h1>
-        <p>학습 데이터를 분석하여 실력을 확인해 보세요.</p>
+        <h1>{copy.heading.title}</h1>
+        <p>{copy.heading.description}</p>
       </header>
 
       <div className="stats__layout">
         <div className="stats__main">
           <div className="stats__summary">
             <SummaryCard
+              copy={copy.summary}
               count={stats.learnedWordCount}
               error={errors.summary}
               icon={FiBookOpen}
-              title="학습한 단어 수"
+              title={copy.summary.wordTitle}
               variant="word"
             />
             <SummaryCard
+              copy={copy.summary}
               count={stats.practicedSentenceCount}
               error={errors.summary}
               icon={FiMessageSquare}
-              title="학습한 문장 수"
+              title={copy.summary.sentenceTitle}
               variant="sentence"
             />
           </div>
 
           <AccuracyChart
-            data={stats.accuracyHistory}
+            copy={copy.accuracy}
+            data={accuracyHistory}
             error={errors.accuracy}
           />
           <ProgressChart
+            copy={copy.progress}
             error={errors.progress}
             progress={stats.learningProgress}
           />
         </div>
 
         <WrongAnswerList
+          copy={copy.wrongAnswers}
           error={errors.wrongAnswers}
           items={stats.mostIncorrect}
         />

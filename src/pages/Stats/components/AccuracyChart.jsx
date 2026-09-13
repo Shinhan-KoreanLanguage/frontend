@@ -48,16 +48,16 @@ function normalizeChartData(data) {
     }))
 }
 
-function AccuracyChart({ data = [], error = '' }) {
+function AccuracyChart({ copy, data = [], error = false }) {
   const chartData = normalizeChartData(data)
   const hasAccuracyRecord = chartData.some(({ rate }) => rate !== null)
 
   if (error) {
     return (
       <article className="stats__panel stats__accuracy">
-        <h2>정확도 그래프</h2>
+        <h2>{copy.title}</h2>
         <p className="stats__state stats__state--error" role="alert">
-          {error}
+          {copy.errorMessage}
         </p>
       </article>
     )
@@ -66,18 +66,18 @@ function AccuracyChart({ data = [], error = '' }) {
   if (!chartData.length || !hasAccuracyRecord) {
     return (
       <article className="stats__panel stats__accuracy">
-        <h2>정확도 그래프</h2>
-        <p className="stats__state">아직 정확도 기록이 없습니다.</p>
+        <h2>{copy.title}</h2>
+        <p className="stats__state">{copy.emptyMessage}</p>
       </article>
     )
   }
 
   return (
     <article className="stats__panel stats__accuracy">
-      <h2>정확도 그래프</h2>
+      <h2>{copy.title}</h2>
 
       <div
-        aria-label="주차별 학습 정확도 그래프"
+        aria-label={copy.chartAriaLabel}
         className="stats__accuracy-chart"
         role="img"
       >
