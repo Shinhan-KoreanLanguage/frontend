@@ -5,7 +5,7 @@ import {
   FiMessageSquare,
   FiRefreshCw,
 } from 'react-icons/fi'
-import { useLoaderData, useOutletContext } from 'react-router'
+import { Link, useLoaderData, useOutletContext } from 'react-router'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { statsTranslations } from '@/localization/statsTranslations.js'
 import './Stats.css'
@@ -158,15 +158,13 @@ function WrongAnswerList({ copy, error, items }) {
         <p className="stats__state">{copy.emptyMessage}</p>
       )}
 
-      <button
+      <Link
         aria-label={copy.moreAriaLabel}
         className="stats__wrong-more"
-        disabled
-        type="button"
+        to="/wrong-answers"
       >
-        <span>{copy.moreAction}</span>
-        <span className="stats__wrong-ready">{copy.ready}</span>
-      </button>
+        {copy.moreAction}
+      </Link>
     </aside>
   )
 }
