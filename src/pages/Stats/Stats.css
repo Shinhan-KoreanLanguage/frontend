@@ -24,6 +24,43 @@
   font-weight: 500;
 }
 
+.stats__retry-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fff7f7;
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stats__retry-notice button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 9px;
+  background: #fff;
+  color: #b42318;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stats__retry-notice button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.stats__retry-notice button:focus-visible {
+  outline: 2px solid #b42318;
+  outline-offset: 2px;
+}
+
 .stats__layout {
   display: grid;
   flex: 1;
@@ -358,6 +395,11 @@
 }
 
 @media (max-width: 680px) {
+  .stats__retry-notice {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .stats__summary {
     grid-template-columns: 1fr;
   }

@@ -5,11 +5,20 @@ import {
   FiMessageSquare,
   FiRefreshCw,
 } from 'react-icons/fi'
-import { Link, useLoaderData, useOutletContext } from 'react-router'
+import {
+  Link,
+  useLoaderData,
+  useOutletContext,
+  useRevalidator,
+} from 'react-router'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { statsTranslations } from '@/localization/statsTranslations.js'
 import './Stats.css'
 import AccuracyChart from './components/AccuracyChart.jsx'
+
+function getErrorMessage(error, fallbackMessage) {
+  return error?.message || fallbackMessage
+}
 
 function SummaryCard({ copy, count, error, icon: Icon, title, variant }) {
   return (
@@ -26,7 +35,7 @@ function SummaryCard({ copy, count, error, icon: Icon, title, variant }) {
 
         {error ? (
           <p className="stats__summary-error" role="alert">
-            {copy.errorMessage}
+            {getErrorMessage(error, copy.errorMessage)}
           </p>
         ) : (
           <strong
@@ -46,7 +55,7 @@ function ProgressChart({ copy, error, progress }) {
       <article className="stats__panel stats__progress">
         <h2>{copy.title}</h2>
         <p className="stats__state stats__state--error" role="alert">
-          {copy.errorMessage}
+          {getErrorMessage(error, copy.errorMessage)}
         </p>
       </article>
     )
@@ -142,7 +151,7 @@ function WrongAnswerList({ copy, error, items }) {
 
       {error ? (
         <p className="stats__state stats__state--error" role="alert">
-          {copy.errorMessage}
+          {getErrorMessage(error, copy.errorMessage)}
         </p>
       ) : hasItems ? (
         <ol>
@@ -172,9 +181,12 @@ function WrongAnswerList({ copy, error, items }) {
 function Stats() {
   const { errors, stats } = useLoaderData()
   const outletContext = useOutletContext()
+  const revalidator = useRevalidator()
   const language = outletContext?.language ?? DEFAULT_LANGUAGE
   const copy =
     statsTranslations[language] ?? statsTranslations[DEFAULT_LANGUAGE]
+  const hasError = Object.values(errors).some(Boolean)
+  const isRetrying = revalidator.state === 'loading'
   const accuracyHistory = stats.accuracyHistory.map((item) => ({
     ...item,
     label: copy.accuracy.weekLabel(item.weekNumber),
@@ -186,6 +198,21 @@ function Stats() {
         <h1>{copy.heading.title}</h1>
         <p>{copy.heading.description}</p>
       </header>
+
+      {hasError && (
+        <div className="stats__retry-notice" role="alert">
+          <span>{copy.error.partialFailureMessage}</span>
+          <button
+            disabled={isRetrying}
+            onClick={() => revalidator.revalidate()}
+            type="button"
+          >
+            {isRetrying
+              ? copy.error.retryingAction
+              : copy.error.retryAction}
+          </button>
+        </div>
+      )}
 
       <div className="stats__layout">
         <div className="stats__main">

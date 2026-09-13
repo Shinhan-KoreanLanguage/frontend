@@ -56,6 +56,20 @@ function hasResultError(result) {
   return result.status === 'rejected'
 }
 
+function getResultError(result) {
+  if (!hasResultError(result)) {
+    return null
+  }
+
+  const reason = result.reason
+
+  return {
+    code: typeof reason?.code === 'string' ? reason.code : null,
+    message:
+      typeof reason?.message === 'string' ? reason.message : null,
+  }
+}
+
 function throwIfStatsRequestWasAborted(results) {
   const abortedResult = results.find(
     (result) =>
@@ -92,9 +106,16 @@ export async function statsLoader({ request }) {
     : null
   const growthTrend = getResultValue(growthResult)
   const wrongAnswers = getResultValue(wrongAnswerResult)
-  const completionError = completion === null
-  const progressError =
-    completionError || hasResultError(wrongAnswerResult)
+  const completionError =
+    getResultError(completionResult) ??
+    (completion === null
+      ? {
+          code: 'INVALID_COMPLETION_RESPONSE',
+          message: '학습률 응답이 올바르지 않습니다.',
+        }
+      : null)
+  const wrongAnswerError = getResultError(wrongAnswerResult)
+  const progressError = completionError ?? wrongAnswerError
   const canCreateProgress = completion !== null && wrongAnswers !== null
 
   return {
@@ -110,10 +131,10 @@ export async function statsLoader({ request }) {
       mostIncorrect: wrongAnswers ? wrongAnswers.slice(0, 6) : [],
     },
     errors: {
-      summary: hasResultError(summaryResult),
-      accuracy: hasResultError(growthResult),
+      summary: getResultError(summaryResult),
+      accuracy: getResultError(growthResult),
       progress: progressError,
-      wrongAnswers: hasResultError(wrongAnswerResult),
+      wrongAnswers: wrongAnswerError,
     },
   }
 }
