@@ -16,7 +16,7 @@ const EMPTY_PROGRESS = {
 
 function createAccuracyHistory(growthTrend) {
   return growthTrend.points.map((point, index) => ({
-    label: `${index + 1}주`,
+    weekNumber: index + 1,
     periodStart: point.periodStart,
     rate: point.hasRecord ? point.averageAccuracy : null,
   }))
@@ -52,14 +52,8 @@ function getResultValue(result) {
   return result.status === 'fulfilled' ? result.value : null
 }
 
-function getResultErrorMessage(result, fallbackMessage) {
-  if (result.status === 'fulfilled') {
-    return ''
-  }
-
-  return result.reason instanceof Error
-    ? result.reason.message
-    : fallbackMessage
+function hasResultError(result) {
+  return result.status === 'rejected'
 }
 
 function throwIfStatsRequestWasAborted(results) {
@@ -98,20 +92,9 @@ export async function statsLoader({ request }) {
     : null
   const growthTrend = getResultValue(growthResult)
   const wrongAnswers = getResultValue(wrongAnswerResult)
-  const completionError = completion
-    ? ''
-    : completionResult.status === 'fulfilled'
-      ? '학습 완료율 응답이 올바르지 않습니다.'
-      : getResultErrorMessage(
-          completionResult,
-          '학습 완료율을 불러오지 못했습니다.',
-        )
+  const completionError = completion === null
   const progressError =
-    completionError ||
-    getResultErrorMessage(
-      wrongAnswerResult,
-      '재학습 정보를 불러오지 못했습니다.',
-    )
+    completionError || hasResultError(wrongAnswerResult)
   const canCreateProgress = completion !== null && wrongAnswers !== null
 
   return {
@@ -127,19 +110,10 @@ export async function statsLoader({ request }) {
       mostIncorrect: wrongAnswers ? wrongAnswers.slice(0, 6) : [],
     },
     errors: {
-      summary: getResultErrorMessage(
-        summaryResult,
-        '학습 현황을 불러오지 못했습니다.',
-      ),
-      accuracy: getResultErrorMessage(
-        growthResult,
-        '정확도 기록을 불러오지 못했습니다.',
-      ),
+      summary: hasResultError(summaryResult),
+      accuracy: hasResultError(growthResult),
       progress: progressError,
-      wrongAnswers: getResultErrorMessage(
-        wrongAnswerResult,
-        '최다 오답 목록을 불러오지 못했습니다.',
-      ),
+      wrongAnswers: hasResultError(wrongAnswerResult),
     },
   }
 }
