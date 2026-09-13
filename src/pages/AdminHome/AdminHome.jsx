@@ -10,7 +10,11 @@ import {
 } from 'react-icons/fi'
 import './AdminHome.css'
 import ContentFormModal from './components/ContentFormModal.jsx'
-import { DIFFICULTY_LABELS, ITEMS_PER_PAGE } from './adminContentData.js'
+import {
+  DIFFICULTY_LABELS,
+  ITEMS_PER_PAGE,
+  getVisiblePageNumbers,
+} from './adminContentData.js'
 import {
   createAdminContent,
   deleteAdminContent,
@@ -23,6 +27,9 @@ import {
 function AdminHome() {
   const [contents, setContents] = useState([])
   const [categories, setCategories] = useState([])
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true)
+  const [categoryLoadError, setCategoryLoadError] = useState('')
+  const [categoriesRefreshKey, setCategoriesRefreshKey] = useState(0)
   const [categoryId, setCategoryId] = useState('')
   const [difficulty, setDifficulty] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -42,14 +49,38 @@ function AdminHome() {
   useEffect(() => {
     const controller = new AbortController()
 
-    getAdminCategories({ signal: controller.signal })
-      .then(setCategories)
-      .catch((error) => {
-        if (error.name !== 'AbortError') console.error(error)
-      })
+    async function loadCategories() {
+      setIsCategoriesLoading(true)
+      setCategoryLoadError('')
+
+      try {
+        const data = await getAdminCategories({
+          signal: controller.signal,
+        })
+
+        setCategories(data)
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          return
+        }
+
+        setCategories([])
+        setCategoryLoadError(
+          error instanceof Error
+            ? error.message
+            : '카테고리를 불러오지 못했습니다.',
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsCategoriesLoading(false)
+        }
+      }
+    }
+
+    loadCategories()
 
     return () => controller.abort()
-  }, [])
+  }, [categoriesRefreshKey])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -111,6 +142,11 @@ function AdminHome() {
   const areAllFilteredContentsSelected =
     filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id))
   const isDeletePending = deletingId !== null || isBulkDeleting
+  const areCategoriesReady =
+    !isCategoriesLoading &&
+    !categoryLoadError &&
+    categories.length > 0
+  const visiblePages = getVisiblePageNumbers(currentPage, totalPages)
 
   const handleCategoryChange = (event) => {
     setCategoryId(event.target.value)
@@ -120,6 +156,7 @@ function AdminHome() {
 
   const handleDifficultyChange = (event) => {
     setDifficulty(event.target.value)
+    setSelectedIds(new Set())
     setCurrentPage(1)
   }
 
@@ -240,7 +277,15 @@ function AdminHome() {
   }
 
   const openCreateModal = () => {
+    if (!areCategoriesReady) {
+      return
+    }
+
     setIsCreateModalOpen(true)
+  }
+
+  const retryCategories = () => {
+    setCategoriesRefreshKey((currentKey) => currentKey + 1)
   }
 
   const openEditModal = (content) => {
@@ -288,6 +333,7 @@ function AdminHome() {
           <label className="admin-home__select-label">
             <span className="sr-only">카테고리 선택</span>
             <select
+              disabled={isCategoriesLoading || categories.length === 0}
               onChange={handleCategoryChange}
               value={categoryId}
             >
@@ -335,6 +381,7 @@ function AdminHome() {
 
         <button
           className="admin-home__add-button"
+          disabled={!areCategoriesReady}
           onClick={openCreateModal}
           type="button"
         >
@@ -342,6 +389,30 @@ function AdminHome() {
           새 콘텐츠 추가
         </button>
       </div>
+
+      {isCategoriesLoading ? (
+        <p className="admin-home__category-status" role="status">
+          카테고리를 불러오는 중입니다.
+        </p>
+      ) : categoryLoadError ? (
+        <div
+          className="admin-home__category-status admin-home__category-status--error"
+          role="alert"
+        >
+          <span>{categoryLoadError}</span>
+          <button
+            className="admin-home__category-retry"
+            onClick={retryCategories}
+            type="button"
+          >
+            다시 시도
+          </button>
+        </div>
+      ) : categories.length === 0 ? (
+        <p className="admin-home__category-status" role="status">
+          등록 가능한 카테고리가 없습니다.
+        </p>
+      ) : null}
 
       <div className="admin-home__divider" />
 
@@ -472,7 +543,7 @@ function AdminHome() {
         >
           <FiChevronLeft aria-hidden="true" />
         </button>
-        {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+        {visiblePages.map((page) => (
           <button
             aria-current={page === currentPage ? 'page' : undefined}
             className={page === currentPage ? 'is-active' : ''}
