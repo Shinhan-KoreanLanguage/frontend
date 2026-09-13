@@ -126,6 +126,39 @@
   cursor: pointer;
 }
 
+.admin-home__add-button:disabled {
+  border-color: #d6d9df;
+  background: #9ca3af;
+  color: #f8fafc;
+  cursor: not-allowed;
+}
+
+.admin-home__category-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-home__category-status--error {
+  color: #dc2626;
+}
+
+.admin-home__category-retry {
+  padding: 5px 10px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .admin-home__divider {
   height: 1px;
   margin-top: 24px;
