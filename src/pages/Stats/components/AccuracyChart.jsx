@@ -57,7 +57,7 @@ function AccuracyChart({ copy, data = [], error = false }) {
       <article className="stats__panel stats__accuracy">
         <h2>{copy.title}</h2>
         <p className="stats__state stats__state--error" role="alert">
-          {copy.errorMessage}
+          {error?.message || copy.errorMessage}
         </p>
       </article>
     )

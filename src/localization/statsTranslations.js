@@ -7,6 +7,11 @@ export const statsTranslations = {
       title: '나의 학습 통계',
       description: '학습 데이터를 분석하여 실력을 확인해 보세요.',
     },
+    error: {
+      partialFailureMessage: '일부 통계 데이터를 불러오지 못했습니다.',
+      retryAction: '다시 시도',
+      retryingAction: '다시 불러오는 중...',
+    },
     summary: {
       wordTitle: '학습한 단어 수',
       sentenceTitle: '학습한 문장 수',
@@ -58,6 +63,11 @@ export const statsTranslations = {
       title: 'My Learning Statistics',
       description: 'Analyze your learning data and track your progress.',
     },
+    error: {
+      partialFailureMessage: 'Some statistics could not be loaded.',
+      retryAction: 'Try Again',
+      retryingAction: 'Reloading...',
+    },
     summary: {
       wordTitle: 'Words Learned',
       sentenceTitle: 'Sentences Practiced',
@@ -108,6 +118,11 @@ export const statsTranslations = {
       title: '私の学習統計',
       description: '学習データを分析して、実力を確認しましょう。',
     },
+    error: {
+      partialFailureMessage: '一部の統計データを読み込めませんでした。',
+      retryAction: '再試行',
+      retryingAction: '再読み込み中...',
+    },
     summary: {
       wordTitle: '学習した単語数',
       sentenceTitle: '学習した文の数',
@@ -157,6 +172,11 @@ export const statsTranslations = {
     heading: {
       title: '我的学习统计',
       description: '分析学习数据，了解自己的学习水平。',
+    },
+    error: {
+      partialFailureMessage: '部分统计数据加载失败。',
+      retryAction: '重试',
+      retryingAction: '正在重新加载...',
     },
     summary: {
       wordTitle: '已学单词数',
