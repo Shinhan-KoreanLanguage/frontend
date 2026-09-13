@@ -78,11 +78,6 @@ function WrongAnswers() {
     return () => controller.abort()
   }, [copy.errorMessage])
 
-  const handleStartLearning = (contentId) => {
-    // TODO: 발음 학습 화면이 준비되면 contentId를 전달합니다.
-    console.log('학습 시작:', contentId)
-  }
-
   return (
     <section
       aria-labelledby="wrong-answers-title"
@@ -130,8 +125,8 @@ function WrongAnswers() {
                 )}
                 description={getWrongAnswerDescription(item)}
                 key={item.wrongId}
-                onAction={() => handleStartLearning(item.contentId)}
                 title={item.text}
+                to={`/learning/practice/${item.contentId}`}
                 variant={
                   item.contentType === 'SENTENCE'
                     ? 'sentence'

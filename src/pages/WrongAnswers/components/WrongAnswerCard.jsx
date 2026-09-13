@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+
 const variantStyles = {
   word: {
     card: 'h-[208px] p-3',
@@ -17,8 +19,8 @@ function WrongAnswerCard({
   categoryLabel,
   description,
   levelLabel,
-  onAction,
   title,
+  to,
   variant = 'sentence',
 }) {
   const styles = variantStyles[variant] ?? variantStyles.sentence
@@ -49,13 +51,12 @@ function WrongAnswerCard({
         </p>
       )}
 
-      <button
-        className="mt-auto h-8 w-full shrink-0 rounded-lg bg-blue-50 text-sm font-bold text-blue-600 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-        onClick={onAction}
-        type="button"
+      <Link
+        className="mt-auto inline-flex h-8 w-full shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-bold text-blue-600 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        to={to}
       >
         {actionLabel}
-      </button>
+      </Link>
     </article>
   )
 }
