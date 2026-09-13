@@ -14,6 +14,8 @@ import OAuthCallback from '@/pages/OAuthCallback/OAuthCallback.jsx'
 import PronunciationPractice from '@/pages/PronunciationPractice/PronunciationPractice.jsx'
 import SentenceLearning from '@/pages/SentenceLearning/SentenceLearning.jsx'
 import Signup from '@/pages/Signup/Signup.jsx'
+import Stats from '@/pages/Stats/Stats.jsx'
+import { statsLoader } from '@/pages/Stats/statsLoader.js'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
@@ -76,6 +78,7 @@ const router = createBrowserRouter([
           { path: 'learning/practice/:contentId', Component: PronunciationPractice },
           { path: 'game', Component: Game },
           { path: 'mypage', Component: Mypage },
+          { path: 'stats', Component: Stats, loader: statsLoader },
         ],
       },
       {

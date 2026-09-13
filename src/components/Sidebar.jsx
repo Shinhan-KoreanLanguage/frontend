@@ -7,7 +7,7 @@ const MENU_ITEMS = [
   { id: 'culture', icon: '🌐', path: '/learning/culture' },
   { id: 'game', icon: '🎮', path: '/game' },
   { id: 'wrongNotes', icon: '📝', path: '/wrong-notes', isReady: false },
-  { id: 'statistics', icon: '📊', path: '/stats', isReady: false },
+  { id: 'statistics', icon: '📊', path: '/stats' },
 ]
 
 function MenuItemContent({ copy, item }) {
