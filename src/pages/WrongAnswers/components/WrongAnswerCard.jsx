@@ -1,37 +1,20 @@
 import { Link } from 'react-router'
 
-const variantStyles = {
-  word: {
-    card: 'h-[208px] p-3',
-    title: 'mt-3 line-clamp-2 min-h-12 text-base leading-6',
-    description: 'mt-1 line-clamp-2 min-h-10 text-sm leading-5',
-  },
-  sentence: {
-    card: 'h-[208px] p-3',
-    title: 'mt-3 line-clamp-2 min-h-12 text-base leading-6',
-    description: 'mt-1 line-clamp-2 min-h-10 text-sm leading-5',
-  },
-}
-
 function WrongAnswerCard({
   actionLabel,
   badgeLabel,
   categoryLabel,
   description,
-  levelLabel,
   title,
   to,
-  variant = 'sentence',
 }) {
-  const styles = variantStyles[variant] ?? variantStyles.sentence
-
   return (
     <article
-      className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm ${styles.card}`}
+      className="flex h-[208px] min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="w-fit rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-600">
-          {badgeLabel ?? levelLabel}
+          {badgeLabel}
         </span>
 
         {categoryLabel && (
@@ -41,12 +24,12 @@ function WrongAnswerCard({
         )}
       </div>
 
-      <h3 className={`${styles.title} font-bold text-slate-950`}>
+      <h3 className="mt-3 line-clamp-2 min-h-12 text-base font-bold leading-6 text-slate-950">
         {title}
       </h3>
 
       {description && (
-        <p className={`${styles.description} text-slate-500`}>
+        <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-slate-500">
           {description}
         </p>
       )}

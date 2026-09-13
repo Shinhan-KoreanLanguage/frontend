@@ -127,11 +127,6 @@ function WrongAnswers() {
                 key={item.wrongId}
                 title={item.text}
                 to={`/learning/practice/${item.contentId}`}
-                variant={
-                  item.contentType === 'SENTENCE'
-                    ? 'sentence'
-                    : 'word'
-                }
               />
             ))}
           </div>
