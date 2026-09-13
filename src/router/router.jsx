@@ -17,6 +17,7 @@ import Signup from '@/pages/Signup/Signup.jsx'
 import Stats from '@/pages/Stats/Stats.jsx'
 import { statsLoader } from '@/pages/Stats/statsLoader.js'
 import WordLearning from '@/pages/WordLearning/WordLearning.jsx'
+import WrongAnswers from '@/pages/WrongAnswers/WrongAnswers.jsx'
 import { loginAction, logoutAction, signupAction } from './actions.js'
 import {
   adminRouteLoader,
@@ -77,6 +78,7 @@ const router = createBrowserRouter([
           { path: 'learning/culture/:category', Component: CultureContent },
           { path: 'learning/practice/:contentId', Component: PronunciationPractice },
           { path: 'game', Component: Game },
+          { path: 'wrong-answers', Component: WrongAnswers },
           { path: 'mypage', Component: Mypage },
           { path: 'stats', Component: Stats, loader: statsLoader },
         ],

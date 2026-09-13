@@ -6,7 +6,7 @@ const MENU_ITEMS = [
   { id: 'study', icon: '📖', path: '/learning' },
   { id: 'culture', icon: '🌐', path: '/learning/culture' },
   { id: 'game', icon: '🎮', path: '/game' },
-  { id: 'wrongNotes', icon: '📝', path: '/wrong-notes', isReady: false },
+  { id: 'wrongNotes', icon: '📝', path: '/wrong-answers' },
   { id: 'statistics', icon: '📊', path: '/stats' },
 ]
 
