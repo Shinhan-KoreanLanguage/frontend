@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useOutletContext, useSearchParams } from 'react-router'
+import { useOutletContext } from 'react-router'
 import { getWrongAnswers } from '@/api/wrongAnswerApi.js'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
 import WrongAnswerCard from './components/WrongAnswerCard.jsx'
-import { MOCK_WRONG_ANSWERS } from './wrongAnswerMocks.js'
 
 const CATEGORY_KEYS = {
   '음절 학습': 'syllable',
@@ -27,7 +26,6 @@ function getCategoryLabel(categoryName, copy) {
 }
 
 function WrongAnswers() {
-  const [searchParams] = useSearchParams()
   const outletContext = useOutletContext()
   const language = outletContext?.language ?? DEFAULT_LANGUAGE
   const copy =
@@ -36,8 +34,6 @@ function WrongAnswers() {
   const [contentItems, setContentItems] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
-  const isMockMode =
-    import.meta.env.DEV && searchParams.get('mock') === 'true'
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,12 +41,6 @@ function WrongAnswers() {
     async function loadWrongAnswers() {
       setIsLoading(true)
       setErrorMessage('')
-
-      if (isMockMode) {
-        setContentItems(MOCK_WRONG_ANSWERS)
-        setIsLoading(false)
-        return
-      }
 
       try {
         const data = await getWrongAnswers(
@@ -86,7 +76,7 @@ function WrongAnswers() {
     loadWrongAnswers()
 
     return () => controller.abort()
-  }, [copy.errorMessage, isMockMode])
+  }, [copy.errorMessage])
 
   const handleStartLearning = (contentId) => {
     // TODO: 발음 학습 화면이 준비되면 contentId를 전달합니다.
