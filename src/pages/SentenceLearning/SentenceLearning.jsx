@@ -137,6 +137,7 @@ function SentenceLearning() {
                   description={item.meaning}
                   key={item.contentId}
                   title={item.text}
+                  to={`/learning/practice/${item.contentId}`}
                   variant="sentence"
                 />
               ))}
