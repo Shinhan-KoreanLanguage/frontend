@@ -1,21 +1,38 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useOutletContext, useSearchParams } from 'react-router'
 import { getWrongAnswers } from '@/api/wrongAnswerApi.js'
+import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
+import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
 import WrongAnswerCard from './components/WrongAnswerCard.jsx'
 import { MOCK_WRONG_ANSWERS } from './wrongAnswerMocks.js'
 
-const DIFFICULTY_LABELS = {
-  BEGINNER: '초급',
-  INTERMEDIATE: '중급',
-  ADVANCED: '고급',
+const CATEGORY_KEYS = {
+  '음절 학습': 'syllable',
+  '단어 학습': 'word',
+  '문장 학습': 'sentence',
+  '일상 회화': 'dailyConversation',
+  '여행 회화': 'travelConversation',
+  'K-문화 표현': 'kCulture',
+  '신조어/밈': 'slang',
 }
 
 function getWrongAnswerDescription(item) {
   return item.meaning || item.standardPronunciationText
 }
 
+function getCategoryLabel(categoryName, copy) {
+  const categoryKey = CATEGORY_KEYS[categoryName]
+
+  return categoryKey ? copy.categories[categoryKey] : categoryName
+}
+
 function WrongAnswers() {
   const [searchParams] = useSearchParams()
+  const outletContext = useOutletContext()
+  const language = outletContext?.language ?? DEFAULT_LANGUAGE
+  const copy =
+    wrongAnswerTranslations[language] ??
+    wrongAnswerTranslations[DEFAULT_LANGUAGE]
   const [contentItems, setContentItems] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
@@ -57,7 +74,7 @@ function WrongAnswers() {
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : '오답 목록을 불러오지 못했습니다.',
+            : copy.errorMessage,
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -69,7 +86,7 @@ function WrongAnswers() {
     loadWrongAnswers()
 
     return () => controller.abort()
-  }, [isMockMode])
+  }, [copy.errorMessage, isMockMode])
 
   const handleStartLearning = (contentId) => {
     // TODO: 발음 학습 화면이 준비되면 contentId를 전달합니다.
@@ -86,11 +103,11 @@ function WrongAnswers() {
           className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
           id="wrong-answers-title"
         >
-          오답 정리
+          {copy.title}
         </h1>
 
         <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-          틀렸던 표현을 다시 학습하고 정확한 발음을 연습해 보세요.
+          {copy.description}
         </p>
       </header>
 
@@ -100,7 +117,7 @@ function WrongAnswers() {
             className="py-16 text-center text-sm text-slate-500"
             role="status"
           >
-            오답 목록을 불러오는 중입니다.
+            {copy.loadingMessage}
           </p>
         ) : errorMessage ? (
           <p
@@ -113,11 +130,14 @@ function WrongAnswers() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {contentItems.map((item) => (
               <WrongAnswerCard
-                actionLabel="학습하기"
+                actionLabel={copy.startAction}
                 badgeLabel={
-                  DIFFICULTY_LABELS[item.difficulty] ?? item.difficulty
+                  copy.difficulties[item.difficulty] ?? item.difficulty
                 }
-                categoryLabel={item.categoryName}
+                categoryLabel={getCategoryLabel(
+                  item.categoryName,
+                  copy,
+                )}
                 description={getWrongAnswerDescription(item)}
                 key={item.wrongId}
                 onAction={() => handleStartLearning(item.contentId)}
@@ -135,7 +155,7 @@ function WrongAnswers() {
             className="py-16 text-center text-sm text-slate-500"
             role="status"
           >
-            아직 등록된 오답이 없습니다.
+            {copy.emptyMessage}
           </p>
         )}
       </div>
