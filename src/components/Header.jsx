@@ -1,14 +1,19 @@
 import { Link } from 'react-router'
+import { useRef, useState } from 'react'
+import LearningGuideModal from './LearningGuide/LearningGuideModal.jsx'
 import './Header.css'
 
 function Header({ copy, homePath = '/home', userNickname: nickname }) {
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
+  const guideButtonRef = useRef(null)
   const userNickname = nickname ?? localStorage.getItem('nickname') ?? copy.userFallback
 
   const handleGuideClick = () => {
-    alert(copy.guideReady)
+    setIsGuideOpen(true)
   }
 
   return (
+    <>
     <header className="app-header">
       <Link className="header-brand" to={homePath}>
         <span aria-hidden="true" className="brand-logo-icon">💬</span>
@@ -18,6 +23,8 @@ function Header({ copy, homePath = '/home', userNickname: nickname }) {
       <div className="header-right">
         <button
           className="guide-btn"
+          ref={guideButtonRef}
+          aria-haspopup="dialog"
           onClick={handleGuideClick}
           type="button"
         >
@@ -30,6 +37,13 @@ function Header({ copy, homePath = '/home', userNickname: nickname }) {
         </Link>
       </div>
     </header>
+    {isGuideOpen && (
+      <LearningGuideModal copy={copy} onClose={() => {
+        setIsGuideOpen(false)
+        guideButtonRef.current?.focus()
+      }} />
+    )}
+    </>
   )
 }
 
