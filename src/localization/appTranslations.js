@@ -2,6 +2,7 @@ export const appTranslations = {
   KR: {
     layout: {
       guide: '학습 가이드',
+      guideModal: { close: '학습 가이드 닫기', preview: '이미지 영역', heading: '가이드 제목 영역', description: '설명 문구 영역', previous: '이전', next: '다음', done: '완료' },
       guideReady: '학습 가이드 페이지 준비 중입니다.',
       userFallback: '사용자',
       userSuffix: ' 님',
@@ -20,6 +21,7 @@ export const appTranslations = {
   EN: {
     layout: {
       guide: 'Learning guide',
+      guideModal: { close: 'Close learning guide', preview: 'Image preview', heading: 'Guide title area', description: 'Description area', previous: 'Previous', next: 'Next', done: 'Done' },
       guideReady: 'The learning guide page is coming soon.',
       userFallback: 'User',
       userSuffix: '',
@@ -38,6 +40,7 @@ export const appTranslations = {
   JP: {
     layout: {
       guide: '学習ガイド',
+      guideModal: { close: '学習ガイドを閉じる', preview: '画像エリア', heading: 'ガイドタイトルエリア', description: '説明文エリア', previous: '前へ', next: '次へ', done: '完了' },
       guideReady: '学習ガイドページは準備中です。',
       userFallback: 'ユーザー',
       userSuffix: ' さん',
@@ -56,6 +59,7 @@ export const appTranslations = {
   CN: {
     layout: {
       guide: '学习指南',
+      guideModal: { close: '关闭学习指南', preview: '图片区域', heading: '指南标题区域', description: '说明区域', previous: '上一步', next: '下一步', done: '完成' },
       guideReady: '学习指南页面正在准备中。',
       userFallback: '用户',
       userSuffix: '',
