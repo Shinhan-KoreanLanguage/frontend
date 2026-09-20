@@ -4,6 +4,7 @@ import { getWrongAnswers } from '@/api/wrongAnswerApi.js'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
 import WrongAnswerCard from './components/WrongAnswerCard.jsx'
+import WrongAnswerControls from './components/WrongAnswerControls.jsx'
 
 const CATEGORY_KEYS = {
   '음절 학습': 'syllable',
@@ -79,6 +80,13 @@ function WrongAnswers() {
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [loadError, setLoadError] = useState(null)
   const [loadMoreError, setLoadMoreError] = useState(null)
+  const [filters, setFilters] = useState({
+    tab: 'ALL',
+    categoryId: '',
+    difficulty: '',
+    keyword: '',
+    sort: 'lastAttemptedAt,DESC',
+  })
   const loadMoreControllerRef = useRef(null)
 
   useEffect(() => {
@@ -115,6 +123,14 @@ function WrongAnswers() {
       loadMoreControllerRef.current?.abort()
     }
   }, [])
+
+  const updateFilter = (key, value) => {
+    setFilters((currentFilters) =>
+      currentFilters[key] === value
+        ? currentFilters
+        : { ...currentFilters, [key]: value },
+    )
+  }
 
   const handleLoadMore = async () => {
     if (loadMoreControllerRef.current || !pageInfo.hasNext) {
@@ -158,20 +174,28 @@ function WrongAnswers() {
       aria-labelledby="wrong-answers-title"
       className="flex h-full min-h-0 w-full flex-col pt-3 sm:pt-4"
     >
-      <header className="shrink-0">
-        <h1
-          className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
-          id="wrong-answers-title"
-        >
-          {copy.title}
-        </h1>
+      <header className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,356px)] lg:items-end">
+        <div className="min-w-0">
+          <h1
+            className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
+            id="wrong-answers-title"
+          >
+            {copy.title}
+          </h1>
 
-        <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-          {copy.description}
-        </p>
+          <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
+            {copy.description}
+          </p>
+        </div>
+
+        <WrongAnswerControls
+          copy={copy}
+          filters={filters}
+          onChange={updateFilter}
+        />
       </header>
 
-      <div className="mt-5 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+      <div className="mt-5 min-h-[420px] flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
         {isLoading ? (
           <p
             className="py-16 text-center text-sm text-slate-500"
