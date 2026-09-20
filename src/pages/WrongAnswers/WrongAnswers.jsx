@@ -3,8 +3,12 @@ import { useOutletContext } from 'react-router'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
 import WrongAnswerControls from './components/WrongAnswerControls.jsx'
+import WrongAnswerSummary from './components/WrongAnswerSummary.jsx'
 import WrongAnswerTable from './components/WrongAnswerTable.jsx'
-import { wrongAnswerMockItems } from './data/wrongAnswerMockData.js'
+import {
+  wrongAnswerMockItems,
+  wrongAnswerMockSummary,
+} from './data/wrongAnswerMockData.js'
 
 const INITIAL_FILTERS = {
   tab: 'ALL',
@@ -35,33 +39,44 @@ function WrongAnswers() {
       aria-labelledby="wrong-answers-title"
       className="flex h-full min-h-0 w-full flex-col pt-3 sm:pt-4"
     >
-      <header className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,356px)] lg:items-end">
-        <div className="min-w-0">
-          <h1
-            className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
-            id="wrong-answers-title"
-          >
-            {copy.title}
-          </h1>
+      <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(360px,1fr)]">
+        <div className="flex min-w-0 flex-col">
+          <header className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,356px)] lg:items-end">
+            <div className="min-w-0">
+              <h1
+                className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
+                id="wrong-answers-title"
+              >
+                {copy.title}
+              </h1>
 
-          <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-            {copy.description}
-          </p>
+              <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
+                {copy.description}
+              </p>
+            </div>
+
+            <WrongAnswerControls
+              copy={copy}
+              filters={filters}
+              onChange={updateFilter}
+            />
+          </header>
+
+          <div className="mt-5 min-h-[420px] flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <WrongAnswerTable
+              copy={copy.table}
+              items={wrongAnswerMockItems}
+              language={language}
+            />
+          </div>
         </div>
 
-        <WrongAnswerControls
-          copy={copy}
-          filters={filters}
-          onChange={updateFilter}
-        />
-      </header>
-
-      <div className="mt-5 min-h-[420px] flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <WrongAnswerTable
-          copy={copy.table}
-          items={wrongAnswerMockItems}
-          language={language}
-        />
+        <aside className="min-w-0 xl:pt-[58px]">
+          <WrongAnswerSummary
+            copy={copy.summary}
+            summary={wrongAnswerMockSummary}
+          />
+        </aside>
       </div>
     </section>
   )

@@ -51,6 +51,15 @@ export const wrongAnswerTranslations = {
       wrongCount: (count) => `${count}회`,
       action: '다시 학습',
     },
+    summary: {
+      title: '오답 요약',
+      items: {
+        total: '총 오답 수',
+        word: '단어',
+        sentence: '문장',
+        solved: '복습 완료',
+      },
+    },
     loadMore: {
       action: '더 보기',
       loading: '불러오는 중...',
@@ -126,6 +135,15 @@ export const wrongAnswerTranslations = {
       types: { word: 'Word', sentence: 'Sentence' },
       wrongCount: (count) => `${count} times`,
       action: 'Practice again',
+    },
+    summary: {
+      title: 'Mistake Summary',
+      items: {
+        total: 'Total',
+        word: 'Words',
+        sentence: 'Sentences',
+        solved: 'Reviewed',
+      },
     },
     loadMore: {
       action: 'Load more',
@@ -203,6 +221,15 @@ export const wrongAnswerTranslations = {
       wrongCount: (count) => `${count}回`,
       action: '再学習',
     },
+    summary: {
+      title: '間違いの概要',
+      items: {
+        total: '間違い総数',
+        word: '単語',
+        sentence: '文章',
+        solved: '復習完了',
+      },
+    },
     loadMore: {
       action: 'さらに表示',
       loading: '読み込み中...',
@@ -277,6 +304,15 @@ export const wrongAnswerTranslations = {
       types: { word: '单词', sentence: '句子' },
       wrongCount: (count) => `${count}次`,
       action: '重新学习',
+    },
+    summary: {
+      title: '错题摘要',
+      items: {
+        total: '错题总数',
+        word: '单词',
+        sentence: '句子',
+        solved: '复习完成',
+      },
     },
     loadMore: {
       action: '加载更多',

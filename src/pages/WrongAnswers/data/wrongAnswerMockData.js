@@ -84,3 +84,14 @@ export const wrongAnswerMockItems = [
     lastAttemptedAt: '2026-04-17T13:25:00',
   },
 ]
+
+export const wrongAnswerMockSummary = {
+  totalCount: 24,
+  wordCount: 8,
+  sentenceCount: 16,
+  solvedCount: 5,
+  accuracy80Plus: 6,
+  accuracy60To79: 11,
+  accuracy40To59: 5,
+  accuracyBelow40: 2,
+}
