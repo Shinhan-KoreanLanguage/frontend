@@ -11,9 +11,9 @@ const CATEGORY_OPTIONS = [
 ]
 const DIFFICULTY_OPTIONS = ['', 'BEGINNER', 'INTERMEDIATE', 'ADVANCED']
 const SORT_OPTIONS = [
-  'lastAttemptedAt,DESC',
-  'wrongCount,DESC',
-  'lastAccuracy,ASC',
+  'lastAttemptedAt,desc',
+  'wrongCount,desc',
+  'lastAccuracy,asc',
 ]
 
 function WrongAnswerControls({ copy, filters, onChange }) {
