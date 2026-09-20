@@ -15,8 +15,13 @@ const SORT_OPTIONS = [
   'wrongCount,desc',
   'lastAccuracy,asc',
 ]
+const TAB_COUNT_KEYS = {
+  ALL: 'totalCount',
+  WORD: 'wordCount',
+  SENTENCE: 'sentenceCount',
+}
 
-function WrongAnswerControls({ copy, filters, onChange }) {
+function WrongAnswerControls({ copy, filters, onChange, summary }) {
   const handleSearch = (event) => {
     event.preventDefault()
 
@@ -47,7 +52,10 @@ function WrongAnswerControls({ copy, filters, onChange }) {
               onClick={() => onChange('tab', tab)}
               type="button"
             >
-              <span className="text-base font-bold">{copy.tabs[tab]}</span>
+              <span className="text-base font-bold">
+                {copy.tabs[tab]}
+                {summary ? ` (${summary[TAB_COUNT_KEYS[tab]]})` : ''}
+              </span>
             </button>
           )
         })}

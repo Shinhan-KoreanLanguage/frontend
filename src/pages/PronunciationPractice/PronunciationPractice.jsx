@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { LuArrowLeft, LuLoaderCircle } from 'react-icons/lu'
-import { useNavigate, useOutletContext, useParams } from 'react-router'
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from 'react-router'
 import { getLearningContent } from '@/api/learningApi.js'
 import {
   createPronunciationAttempt,
@@ -63,6 +68,7 @@ function PronunciationPracticeSession() {
   const isUnmountedRef = useRef(false)
   const isRequestingMediaRef = useRef(false)
   const { contentId } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const outletContext = useOutletContext()
   const language = outletContext?.language ?? DEFAULT_LANGUAGE
@@ -70,6 +76,16 @@ function PronunciationPracticeSession() {
     pronunciationTranslations[language] ??
     pronunciationTranslations[DEFAULT_LANGUAGE]
   const numericContentId = Number(contentId)
+  const reviewQueue = location.state?.wrongAnswerReview
+  const reviewContentIds = Array.isArray(reviewQueue?.contentIds)
+    ? reviewQueue.contentIds.filter(
+        (id) => Number.isInteger(id) && id > 0,
+      )
+    : []
+  const reviewIndex = Number.isInteger(reviewQueue?.index)
+    ? reviewQueue.index
+    : -1
+  const hasNextReviewItem = reviewIndex >= 0 && reviewIndex < reviewContentIds.length - 1
 
   useEffect(() => {
     const controller = new AbortController()
@@ -138,6 +154,19 @@ function PronunciationPracticeSession() {
   }, [isRecording])
 
   const handleBack = () => navigate(-1)
+  const handleNext = () => {
+    if (!hasNextReviewItem) return
+
+    const nextIndex = reviewIndex + 1
+    navigate(`/learning/practice/${reviewContentIds[nextIndex]}`, {
+      state: {
+        wrongAnswerReview: {
+          contentIds: reviewContentIds,
+          index: nextIndex,
+        },
+      },
+    })
+  }
 
   const handleAnalyzeRecording = async (audioFile, durationMs, videoFile) => {
     const controller = new AbortController()
@@ -389,7 +418,9 @@ function PronunciationPracticeSession() {
         feedback={feedback}
         pitchBounds={feedbackPitchBounds}
         handleBack={handleBack}
+        handleNext={handleNext}
         handleRetry={handleRetry}
+        hasNext={hasNextReviewItem}
       />
     )
   }

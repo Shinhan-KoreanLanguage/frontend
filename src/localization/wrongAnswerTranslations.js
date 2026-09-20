@@ -76,6 +76,8 @@ export const wrongAnswerTranslations = {
     },
     reviewAll: {
       action: '전체 오답 복습하기',
+      loading: '복습 목록 준비 중...',
+      errorMessage: '복습 목록을 준비하지 못했습니다.',
     },
     loadMore: {
       action: '더 보기',
@@ -178,6 +180,8 @@ export const wrongAnswerTranslations = {
     },
     reviewAll: {
       action: 'Review all mistakes',
+      loading: 'Preparing review...',
+      errorMessage: 'Unable to prepare the review list.',
     },
     loadMore: {
       action: 'Load more',
@@ -280,6 +284,8 @@ export const wrongAnswerTranslations = {
     },
     reviewAll: {
       action: 'すべての間違いを復習',
+      loading: '復習リストを準備中...',
+      errorMessage: '復習リストを準備できませんでした。',
     },
     loadMore: {
       action: 'さらに表示',
@@ -381,6 +387,8 @@ export const wrongAnswerTranslations = {
     },
     reviewAll: {
       action: '复习全部错题',
+      loading: '正在准备复习列表...',
+      errorMessage: '无法准备复习列表。',
     },
     loadMore: {
       action: '加载更多',

@@ -139,6 +139,26 @@ export async function getWrongAnswers(
   return data
 }
 
+export async function getAllWrongAnswers(params = {}, { signal } = {}) {
+  const items = []
+  const size = 100
+  let page = 0
+  let hasNext = true
+
+  while (hasNext) {
+    const pageData = await getWrongAnswers(
+      { ...params, page, size },
+      { signal },
+    )
+
+    items.push(...pageData.content)
+    page += 1
+    hasNext = pageData.hasNext && page < pageData.totalPages
+  }
+
+  return items
+}
+
 export async function getWrongAnswerSummary({ signal } = {}) {
   const response = await apiClient('/api/v1/wrong-answers/summary', {
     signal,
