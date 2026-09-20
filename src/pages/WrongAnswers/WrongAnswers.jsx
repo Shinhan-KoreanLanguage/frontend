@@ -39,51 +39,52 @@ function WrongAnswers() {
   return (
     <section
       aria-labelledby="wrong-answers-title"
-      className="flex h-full min-h-0 w-full flex-col pt-3 sm:pt-4"
+      className="flex h-full min-h-0 w-full flex-col overflow-y-auto pt-3 sm:pt-4 xl:overflow-hidden"
     >
-      <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(360px,1fr)]">
-        <div className="flex min-w-0 flex-col">
-          <header className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,356px)] lg:items-end">
-            <div className="min-w-0">
-              <h1
-                className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
-                id="wrong-answers-title"
-              >
-                {copy.title}
-              </h1>
+      <div className="grid min-h-0 flex-1 gap-x-6 gap-y-7 xl:grid-cols-[minmax(0,1fr)_295px] xl:grid-rows-[auto_minmax(0,1fr)]">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <header className="shrink-0">
+            <h1
+              className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
+              id="wrong-answers-title"
+            >
+              {copy.title}
+            </h1>
 
-              <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-                {copy.description}
-              </p>
-            </div>
-
-            <WrongAnswerControls
-              copy={copy}
-              filters={filters}
-              onChange={updateFilter}
-            />
+            <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
+              {copy.description}
+            </p>
           </header>
 
-          <div className="mt-5 min-h-[420px] flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <WrongAnswerTable
-              copy={copy.table}
-              items={wrongAnswerMockItems}
-              language={language}
-            />
-          </div>
+          <WrongAnswerControls
+            copy={copy}
+            filters={filters}
+            onChange={updateFilter}
+          />
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-6 xl:pt-[58px]">
+        <div className="min-h-[360px] min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white xl:col-start-1 xl:row-start-2 xl:min-h-0">
+          <WrongAnswerTable
+            copy={copy.table}
+            items={wrongAnswerMockItems}
+            language={language}
+          />
+        </div>
+
+        <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:w-[350px] xl:max-w-none xl:justify-self-end xl:self-end">
           <WrongAnswerSummary
             copy={copy.summary}
             summary={wrongAnswerMockSummary}
           />
+        </div>
+
+        <aside className="flex min-h-[360px] min-w-0 flex-col gap-7 xl:col-start-2 xl:row-start-2 xl:min-h-0">
           <AccuracyDistribution
             copy={copy.accuracyDistribution}
             summary={wrongAnswerMockSummary}
           />
           <button
-            className="flex h-13 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-auto flex h-13 w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-blue-600 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             disabled={wrongAnswerMockSummary.totalCount === 0}
             type="button"
           >

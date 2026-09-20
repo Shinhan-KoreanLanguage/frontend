@@ -37,10 +37,10 @@ function WrongAnswerSummary({ copy, summary }) {
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {SUMMARY_ITEMS.map((item) => (
           <div
-            className={`rounded-xl px-3 py-4 text-center ${item.className}`}
+            className={`min-w-0 rounded-xl px-2 py-4 text-center ${item.className}`}
             key={item.key}
           >
-            <dt className="text-xs font-semibold text-slate-700">
+            <dt className="whitespace-nowrap text-xs font-semibold text-slate-700">
               {copy.items[item.labelKey]}
             </dt>
             <dd className="mt-1 text-2xl font-bold">

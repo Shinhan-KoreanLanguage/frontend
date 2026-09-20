@@ -50,11 +50,11 @@ function formatAccuracy(accuracy) {
 
 function WrongAnswerTable({ copy, items, language }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="h-full overflow-auto">
       <table className="w-full min-w-[760px] table-fixed border-collapse">
         <caption className="sr-only">{copy.caption}</caption>
 
-        <thead>
+        <thead className="sticky top-0 z-10 bg-white">
           <tr className="border-b border-slate-200 text-left">
             <th
               className="w-[100px] px-4 py-4 text-sm font-semibold text-slate-600"
