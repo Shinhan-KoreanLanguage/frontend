@@ -7,10 +7,8 @@ import AccuracyDistribution from './components/AccuracyDistribution.jsx'
 import WrongAnswerControls from './components/WrongAnswerControls.jsx'
 import WrongAnswerSummary from './components/WrongAnswerSummary.jsx'
 import WrongAnswerTable from './components/WrongAnswerTable.jsx'
-import {
-  wrongAnswerMockItems,
-  wrongAnswerMockSummary,
-} from './data/wrongAnswerMockData.js'
+import { wrongAnswerMockSummary } from './data/wrongAnswerMockData.js'
+import useWrongAnswerList from './hooks/useWrongAnswerList.js'
 
 const INITIAL_FILTERS = {
   tab: 'ALL',
@@ -27,6 +25,7 @@ function WrongAnswers() {
     wrongAnswerTranslations[language] ??
     wrongAnswerTranslations[DEFAULT_LANGUAGE]
   const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const { items, errorMessage, isLoading } = useWrongAnswerList()
 
   const updateFilter = (key, value) => {
     setFilters((currentFilters) =>
@@ -64,11 +63,31 @@ function WrongAnswers() {
         </div>
 
         <div className="min-h-[360px] min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white xl:col-start-1 xl:row-start-2 xl:min-h-0">
-          <WrongAnswerTable
-            copy={copy.table}
-            items={wrongAnswerMockItems}
-            language={language}
-          />
+          {isLoading ? (
+            <div
+              className="grid h-full place-items-center text-sm text-slate-500"
+              role="status"
+            >
+              {copy.loadingMessage}
+            </div>
+          ) : errorMessage !== null ? (
+            <div
+              className="grid h-full place-items-center px-6 text-center text-sm text-red-600"
+              role="alert"
+            >
+              {errorMessage || copy.errorMessage}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="grid h-full place-items-center text-sm text-slate-500">
+              {copy.emptyMessage}
+            </div>
+          ) : (
+            <WrongAnswerTable
+              copy={copy.table}
+              items={items}
+              language={language}
+            />
+          )}
         </div>
 
         <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:w-[350px] xl:max-w-none xl:justify-self-end xl:self-end">
