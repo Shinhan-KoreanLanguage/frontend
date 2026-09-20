@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router'
+import { FiRefreshCw } from 'react-icons/fi'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
 import AccuracyDistribution from './components/AccuracyDistribution.jsx'
@@ -81,6 +82,14 @@ function WrongAnswers() {
             copy={copy.accuracyDistribution}
             summary={wrongAnswerMockSummary}
           />
+          <button
+            className="flex h-13 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={wrongAnswerMockSummary.totalCount === 0}
+            type="button"
+          >
+            <FiRefreshCw aria-hidden="true" className="size-5" />
+            {copy.reviewAll.action}
+          </button>
         </aside>
       </div>
     </section>

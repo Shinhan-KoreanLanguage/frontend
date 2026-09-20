@@ -70,6 +70,9 @@ export const wrongAnswerTranslations = {
         below40: '40% 미만',
       },
     },
+    reviewAll: {
+      action: '전체 오답 복습하기',
+    },
     loadMore: {
       action: '더 보기',
       loading: '불러오는 중...',
@@ -164,6 +167,9 @@ export const wrongAnswerTranslations = {
         between40And59: '40% - 59%',
         below40: 'Below 40%',
       },
+    },
+    reviewAll: {
+      action: 'Review all mistakes',
     },
     loadMore: {
       action: 'Load more',
@@ -260,6 +266,9 @@ export const wrongAnswerTranslations = {
         below40: '40%未満',
       },
     },
+    reviewAll: {
+      action: 'すべての間違いを復習',
+    },
     loadMore: {
       action: 'さらに表示',
       loading: '読み込み中...',
@@ -353,6 +362,9 @@ export const wrongAnswerTranslations = {
         between40And59: '40%～59%',
         below40: '低于40%',
       },
+    },
+    reviewAll: {
+      action: '复习全部错题',
     },
     loadMore: {
       action: '加载更多',
