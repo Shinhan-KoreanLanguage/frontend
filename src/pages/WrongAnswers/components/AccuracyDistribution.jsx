@@ -54,7 +54,7 @@ function createChartBackground(summary) {
   return `conic-gradient(${stops.join(', ')})`
 }
 
-function AccuracyDistribution({ copy, summary }) {
+function AccuracyDistribution({ copy, errorMessage, isLoading, summary }) {
   return (
     <section
       aria-labelledby="accuracy-distribution-title"
@@ -67,37 +67,53 @@ function AccuracyDistribution({ copy, summary }) {
         {copy.title}
       </h2>
 
-      <div className="flex min-h-0 flex-1 flex-col justify-center">
-        <div
-          aria-label={copy.chartAriaLabel}
-          className="mx-auto mt-3 grid aspect-square w-[clamp(6rem,14vh,8rem)] shrink-0 place-items-center rounded-full"
-          role="img"
-          style={{ background: createChartBackground(summary) }}
+      {isLoading ? (
+        <p
+          className="grid min-h-0 flex-1 place-items-center text-sm text-slate-500"
+          role="status"
         >
-          <div className="aspect-square w-[62.5%] rounded-full bg-white" />
-        </div>
+          {copy.loadingMessage}
+        </p>
+      ) : errorMessage !== null ? (
+        <p
+          className="grid min-h-0 flex-1 place-items-center text-center text-sm text-red-600"
+          role="alert"
+        >
+          {errorMessage || copy.errorMessage}
+        </p>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col justify-center">
+          <div
+            aria-label={copy.chartAriaLabel}
+            className="mx-auto mt-3 grid aspect-square w-[clamp(6rem,14vh,8rem)] shrink-0 place-items-center rounded-full"
+            role="img"
+            style={{ background: createChartBackground(summary) }}
+          >
+            <div className="aspect-square w-[62.5%] rounded-full bg-white" />
+          </div>
 
-        <ul className="mx-auto mt-4 grid w-full max-w-60 gap-2">
-          {ACCURACY_RANGES.map((range) => (
-            <li
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"
-              key={range.key}
-            >
-              <span
-                aria-hidden="true"
-                className="size-5 rounded-full"
-                style={{ backgroundColor: range.color }}
-              />
-              <span className="text-sm font-medium text-slate-800">
-                {copy.ranges[range.labelKey]}
-              </span>
-              <strong className="text-sm text-slate-950">
-                {getPercentage(summary[range.key], summary.totalCount)}%
-              </strong>
-            </li>
-          ))}
-        </ul>
-      </div>
+          <ul className="mx-auto mt-4 grid w-full max-w-60 gap-2">
+            {ACCURACY_RANGES.map((range) => (
+              <li
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"
+                key={range.key}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-5 rounded-full"
+                  style={{ backgroundColor: range.color }}
+                />
+                <span className="text-sm font-medium text-slate-800">
+                  {copy.ranges[range.labelKey]}
+                </span>
+                <strong className="text-sm text-slate-950">
+                  {getPercentage(summary[range.key], summary.totalCount)}%
+                </strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }

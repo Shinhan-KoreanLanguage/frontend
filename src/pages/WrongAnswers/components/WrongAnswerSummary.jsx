@@ -21,7 +21,7 @@ const SUMMARY_ITEMS = [
   },
 ]
 
-function WrongAnswerSummary({ copy, summary }) {
+function WrongAnswerSummary({ copy, errorMessage, isLoading, summary }) {
   return (
     <section
       aria-labelledby="wrong-answer-summary-title"
@@ -34,21 +34,37 @@ function WrongAnswerSummary({ copy, summary }) {
         {copy.title}
       </h2>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {SUMMARY_ITEMS.map((item) => (
-          <div
-            className={`min-w-0 rounded-xl px-2 py-4 text-center ${item.className}`}
-            key={item.key}
-          >
-            <dt className="whitespace-nowrap text-xs font-semibold text-slate-700">
-              {copy.items[item.labelKey]}
-            </dt>
-            <dd className="mt-1 text-2xl font-bold">
-              {summary[item.key]}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {isLoading ? (
+        <p
+          className="grid min-h-24 place-items-center text-sm text-slate-500"
+          role="status"
+        >
+          {copy.loadingMessage}
+        </p>
+      ) : errorMessage !== null ? (
+        <p
+          className="grid min-h-24 place-items-center text-center text-sm text-red-600"
+          role="alert"
+        >
+          {errorMessage || copy.errorMessage}
+        </p>
+      ) : (
+        <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {SUMMARY_ITEMS.map((item) => (
+            <div
+              className={`min-w-0 rounded-xl px-2 py-4 text-center ${item.className}`}
+              key={item.key}
+            >
+              <dt className="whitespace-nowrap text-xs font-semibold text-slate-700">
+                {copy.items[item.labelKey]}
+              </dt>
+              <dd className="mt-1 text-2xl font-bold">
+                {summary[item.key]}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   )
 }

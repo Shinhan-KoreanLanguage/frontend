@@ -53,6 +53,8 @@ export const wrongAnswerTranslations = {
     },
     summary: {
       title: '오답 요약',
+      loadingMessage: '오답 요약을 불러오는 중입니다.',
+      errorMessage: '오답 요약을 불러오지 못했습니다.',
       items: {
         total: '총 오답 수',
         word: '단어',
@@ -62,6 +64,8 @@ export const wrongAnswerTranslations = {
     },
     accuracyDistribution: {
       title: '정확도 분포',
+      loadingMessage: '정확도 분포를 불러오는 중입니다.',
+      errorMessage: '정확도 분포를 불러오지 못했습니다.',
       chartAriaLabel: '오답 정확도 구간별 분포',
       ranges: {
         above80: '80% 이상',
@@ -151,6 +155,8 @@ export const wrongAnswerTranslations = {
     },
     summary: {
       title: 'Mistake Summary',
+      loadingMessage: 'Loading the mistake summary.',
+      errorMessage: 'Unable to load the mistake summary.',
       items: {
         total: 'Total',
         word: 'Words',
@@ -160,6 +166,8 @@ export const wrongAnswerTranslations = {
     },
     accuracyDistribution: {
       title: 'Accuracy Distribution',
+      loadingMessage: 'Loading the accuracy distribution.',
+      errorMessage: 'Unable to load the accuracy distribution.',
       chartAriaLabel: 'Distribution of mistakes by accuracy range',
       ranges: {
         above80: '80% and above',
@@ -249,6 +257,8 @@ export const wrongAnswerTranslations = {
     },
     summary: {
       title: '間違いの概要',
+      loadingMessage: '間違いの概要を読み込んでいます。',
+      errorMessage: '間違いの概要を読み込めませんでした。',
       items: {
         total: '間違い総数',
         word: '単語',
@@ -258,6 +268,8 @@ export const wrongAnswerTranslations = {
     },
     accuracyDistribution: {
       title: '正確度の分布',
+      loadingMessage: '正確度の分布を読み込んでいます。',
+      errorMessage: '正確度の分布を読み込めませんでした。',
       chartAriaLabel: '間違いの正確度区間別分布',
       ranges: {
         above80: '80%以上',
@@ -346,6 +358,8 @@ export const wrongAnswerTranslations = {
     },
     summary: {
       title: '错题摘要',
+      loadingMessage: '正在加载错题摘要。',
+      errorMessage: '无法加载错题摘要。',
       items: {
         total: '错题总数',
         word: '单词',
@@ -355,6 +369,8 @@ export const wrongAnswerTranslations = {
     },
     accuracyDistribution: {
       title: '准确度分布',
+      loadingMessage: '正在加载准确度分布。',
+      errorMessage: '无法加载准确度分布。',
       chartAriaLabel: '按准确度区间统计的错题分布',
       ranges: {
         above80: '80%以上',

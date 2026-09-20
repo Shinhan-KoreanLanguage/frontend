@@ -7,8 +7,8 @@ import AccuracyDistribution from './components/AccuracyDistribution.jsx'
 import WrongAnswerControls from './components/WrongAnswerControls.jsx'
 import WrongAnswerSummary from './components/WrongAnswerSummary.jsx'
 import WrongAnswerTable from './components/WrongAnswerTable.jsx'
-import { wrongAnswerMockSummary } from './data/wrongAnswerMockData.js'
 import useWrongAnswerList from './hooks/useWrongAnswerList.js'
+import useWrongAnswerSummary from './hooks/useWrongAnswerSummary.js'
 
 const INITIAL_FILTERS = {
   tab: 'ALL',
@@ -26,6 +26,11 @@ function WrongAnswers() {
     wrongAnswerTranslations[DEFAULT_LANGUAGE]
   const [filters, setFilters] = useState(INITIAL_FILTERS)
   const { items, errorMessage, isLoading } = useWrongAnswerList()
+  const {
+    summary,
+    errorMessage: summaryErrorMessage,
+    isLoading: isSummaryLoading,
+  } = useWrongAnswerSummary()
 
   const updateFilter = (key, value) => {
     setFilters((currentFilters) =>
@@ -93,18 +98,22 @@ function WrongAnswers() {
         <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:w-[350px] xl:max-w-none xl:justify-self-end xl:self-end">
           <WrongAnswerSummary
             copy={copy.summary}
-            summary={wrongAnswerMockSummary}
+            errorMessage={summaryErrorMessage}
+            isLoading={isSummaryLoading}
+            summary={summary}
           />
         </div>
 
         <aside className="flex min-h-[360px] min-w-0 flex-col gap-7 xl:col-start-2 xl:row-start-2 xl:min-h-0">
           <AccuracyDistribution
             copy={copy.accuracyDistribution}
-            summary={wrongAnswerMockSummary}
+            errorMessage={summaryErrorMessage}
+            isLoading={isSummaryLoading}
+            summary={summary}
           />
           <button
             className="mt-auto flex h-13 w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-blue-600 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={wrongAnswerMockSummary.totalCount === 0}
+            disabled={!summary || summary.totalCount === 0}
             type="button"
           >
             <FiRefreshCw aria-hidden="true" className="size-5" />
