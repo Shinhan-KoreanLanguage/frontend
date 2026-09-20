@@ -60,6 +60,16 @@ export const wrongAnswerTranslations = {
         solved: '복습 완료',
       },
     },
+    accuracyDistribution: {
+      title: '정확도 분포',
+      chartAriaLabel: '오답 정확도 구간별 분포',
+      ranges: {
+        above80: '80% 이상',
+        between60And79: '60% ~ 79%',
+        between40And59: '40% ~ 59%',
+        below40: '40% 미만',
+      },
+    },
     loadMore: {
       action: '더 보기',
       loading: '불러오는 중...',
@@ -143,6 +153,16 @@ export const wrongAnswerTranslations = {
         word: 'Words',
         sentence: 'Sentences',
         solved: 'Reviewed',
+      },
+    },
+    accuracyDistribution: {
+      title: 'Accuracy Distribution',
+      chartAriaLabel: 'Distribution of mistakes by accuracy range',
+      ranges: {
+        above80: '80% and above',
+        between60And79: '60% - 79%',
+        between40And59: '40% - 59%',
+        below40: 'Below 40%',
       },
     },
     loadMore: {
@@ -230,6 +250,16 @@ export const wrongAnswerTranslations = {
         solved: '復習完了',
       },
     },
+    accuracyDistribution: {
+      title: '正確度の分布',
+      chartAriaLabel: '間違いの正確度区間別分布',
+      ranges: {
+        above80: '80%以上',
+        between60And79: '60%～79%',
+        between40And59: '40%～59%',
+        below40: '40%未満',
+      },
+    },
     loadMore: {
       action: 'さらに表示',
       loading: '読み込み中...',
@@ -312,6 +342,16 @@ export const wrongAnswerTranslations = {
         word: '单词',
         sentence: '句子',
         solved: '复习完成',
+      },
+    },
+    accuracyDistribution: {
+      title: '准确度分布',
+      chartAriaLabel: '按准确度区间统计的错题分布',
+      ranges: {
+        above80: '80%以上',
+        between60And79: '60%～79%',
+        between40And59: '40%～59%',
+        below40: '低于40%',
       },
     },
     loadMore: {

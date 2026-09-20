@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useOutletContext } from 'react-router'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
+import AccuracyDistribution from './components/AccuracyDistribution.jsx'
 import WrongAnswerControls from './components/WrongAnswerControls.jsx'
 import WrongAnswerSummary from './components/WrongAnswerSummary.jsx'
 import WrongAnswerTable from './components/WrongAnswerTable.jsx'
@@ -71,9 +72,13 @@ function WrongAnswers() {
           </div>
         </div>
 
-        <aside className="min-w-0 xl:pt-[58px]">
+        <aside className="flex min-w-0 flex-col gap-6 xl:pt-[58px]">
           <WrongAnswerSummary
             copy={copy.summary}
+            summary={wrongAnswerMockSummary}
+          />
+          <AccuracyDistribution
+            copy={copy.accuracyDistribution}
             summary={wrongAnswerMockSummary}
           />
         </aside>
