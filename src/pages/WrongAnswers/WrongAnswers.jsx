@@ -1,70 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useOutletContext } from 'react-router'
-import { getWrongAnswers } from '@/api/wrongAnswerApi.js'
+import { FiRefreshCw } from 'react-icons/fi'
 import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { wrongAnswerTranslations } from '@/localization/wrongAnswerTranslations.js'
-import WrongAnswerCard from './components/WrongAnswerCard.jsx'
+import AccuracyDistribution from './components/AccuracyDistribution.jsx'
+import WrongAnswerControls from './components/WrongAnswerControls.jsx'
+import WrongAnswerSummary from './components/WrongAnswerSummary.jsx'
+import WrongAnswerTable from './components/WrongAnswerTable.jsx'
+import useWrongAnswerList from './hooks/useWrongAnswerList.js'
+import useWrongAnswerReview from './hooks/useWrongAnswerReview.js'
+import useWrongAnswerSummary from './hooks/useWrongAnswerSummary.js'
 
-const CATEGORY_KEYS = {
-  '음절 학습': 'syllable',
-  '단어 학습': 'word',
-  '문장 학습': 'sentence',
-  '일상 회화': 'dailyConversation',
-  '여행 회화': 'travelConversation',
-  'K-문화 표현': 'kCulture',
-  '신조어/밈': 'slang',
-}
-
-const INITIAL_PAGE_INFO = {
-  page: 0,
-  totalElements: 0,
-  totalPages: 0,
-  hasNext: false,
-}
-
-function getWrongAnswerPage(page, signal) {
-  return getWrongAnswers(
-    {
-      tab: 'ALL',
-      solved: false,
-      page,
-      size: 20,
-      sort: 'lastAttemptedAt,DESC',
-    },
-    { signal },
-  )
-}
-
-function createPageInfo(data) {
-  return {
-    page: data.page,
-    totalElements: data.totalElements,
-    totalPages: data.totalPages,
-    hasNext: data.hasNext && data.page + 1 < data.totalPages,
-  }
-}
-
-function appendUniqueWrongAnswers(currentItems, nextItems) {
-  const currentIds = new Set(currentItems.map((item) => item.wrongId))
-
-  return [
-    ...currentItems,
-    ...nextItems.filter((item) => !currentIds.has(item.wrongId)),
-  ]
-}
-
-function getErrorMessage(error) {
-  return error instanceof Error ? error.message : ''
-}
-
-function getWrongAnswerDescription(item) {
-  return item.meaning || item.standardPronunciationText
-}
-
-function getCategoryLabel(categoryName, copy) {
-  const categoryKey = CATEGORY_KEYS[categoryName]
-
-  return categoryKey ? copy.categories[categoryKey] : categoryName
+const INITIAL_FILTERS = {
+  tab: 'ALL',
+  categoryId: '',
+  difficulty: '',
+  keyword: '',
+  sort: 'lastAttemptedAt,desc',
 }
 
 function WrongAnswers() {
@@ -73,179 +25,156 @@ function WrongAnswers() {
   const copy =
     wrongAnswerTranslations[language] ??
     wrongAnswerTranslations[DEFAULT_LANGUAGE]
-  const [contentItems, setContentItems] = useState([])
-  const [pageInfo, setPageInfo] = useState(INITIAL_PAGE_INFO)
-  const [isLoading, setIsLoading] = useState(true)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
-  const [loadError, setLoadError] = useState(null)
-  const [loadMoreError, setLoadMoreError] = useState(null)
-  const loadMoreControllerRef = useRef(null)
+  const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const {
+    items,
+    pageData,
+    errorMessage,
+    hasNext,
+    isLoading,
+    isLoadingMore,
+    loadMore,
+    loadMoreErrorMessage,
+  } = useWrongAnswerList(filters)
+  const {
+    summary,
+    errorMessage: summaryErrorMessage,
+    isLoading: isSummaryLoading,
+  } = useWrongAnswerSummary()
+  const {
+    errorMessage: reviewErrorMessage,
+    isStarting: isReviewStarting,
+    startReview,
+  } = useWrongAnswerReview(filters)
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function loadFirstPage() {
-      setIsLoading(true)
-      setLoadError(null)
-
-      try {
-        const data = await getWrongAnswerPage(0, controller.signal)
-
-        setContentItems(data.content)
-        setPageInfo(createPageInfo(data))
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
-          return
-        }
-
-        setContentItems([])
-        setPageInfo(INITIAL_PAGE_INFO)
-        setLoadError(getErrorMessage(error))
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    loadFirstPage()
-
-    return () => {
-      controller.abort()
-      loadMoreControllerRef.current?.abort()
-    }
-  }, [])
-
-  const handleLoadMore = async () => {
-    if (loadMoreControllerRef.current || !pageInfo.hasNext) {
-      return
-    }
-
-    const controller = new AbortController()
-    loadMoreControllerRef.current = controller
-    setIsLoadingMore(true)
-    setLoadMoreError(null)
-
-    try {
-      const data = await getWrongAnswerPage(
-        pageInfo.page + 1,
-        controller.signal,
-      )
-
-      setContentItems((currentItems) =>
-        appendUniqueWrongAnswers(currentItems, data.content),
-      )
-      setPageInfo(createPageInfo(data))
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        return
-      }
-
-      setLoadMoreError(getErrorMessage(error))
-    } finally {
-      if (loadMoreControllerRef.current === controller) {
-        loadMoreControllerRef.current = null
-
-        if (!controller.signal.aborted) {
-          setIsLoadingMore(false)
-        }
-      }
-    }
+  const updateFilter = (key, value) => {
+    setFilters((currentFilters) =>
+      currentFilters[key] === value
+        ? currentFilters
+        : { ...currentFilters, [key]: value },
+    )
   }
 
   return (
     <section
       aria-labelledby="wrong-answers-title"
-      className="flex h-full min-h-0 w-full flex-col pt-3 sm:pt-4"
+      className="flex h-full min-h-0 w-full flex-col overflow-y-auto pt-3 sm:pt-4 xl:overflow-hidden"
     >
-      <header className="shrink-0">
-        <h1
-          className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
-          id="wrong-answers-title"
-        >
-          {copy.title}
-        </h1>
+      <div className="grid min-h-0 flex-1 gap-x-6 gap-y-7 xl:grid-cols-[minmax(0,1fr)_295px] xl:grid-rows-[auto_minmax(0,1fr)]">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <header className="shrink-0">
+            <h1
+              className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-[28px]"
+              id="wrong-answers-title"
+            >
+              {copy.title}
+            </h1>
 
-        <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
-          {copy.description}
-        </p>
-      </header>
+            <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
+              {copy.description}
+            </p>
+          </header>
 
-      <div className="mt-5 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-        {isLoading ? (
-          <p
-            className="py-16 text-center text-sm text-slate-500"
-            role="status"
-          >
-            {copy.loadingMessage}
-          </p>
-        ) : loadError !== null ? (
-          <p
-            className="py-16 text-center text-sm text-red-600"
-            role="alert"
-          >
-            {loadError || copy.errorMessage}
-          </p>
-        ) : contentItems.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {contentItems.map((item) => (
-                <WrongAnswerCard
-                  actionLabel={copy.startAction}
-                  badgeLabel={
-                    copy.difficulties[item.difficulty] ?? item.difficulty
-                  }
-                  categoryLabel={getCategoryLabel(
-                    item.categoryName,
-                    copy,
-                  )}
-                  description={getWrongAnswerDescription(item)}
-                  key={item.wrongId}
-                  title={item.text}
-                  to={`/learning/practice/${item.contentId}`}
-                />
-              ))}
+          <WrongAnswerControls
+            copy={copy}
+            filters={filters}
+            onChange={updateFilter}
+            summary={summary}
+          />
+        </div>
+
+        <div className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white xl:col-start-1 xl:row-start-2 xl:min-h-0">
+          {isLoading ? (
+            <div
+              className="grid h-full place-items-center text-sm text-slate-500"
+              role="status"
+            >
+              {copy.loadingMessage}
             </div>
-
-            {loadMoreError !== null ? (
-              <div className="mt-4 flex flex-col items-center gap-2">
-                <p className="text-sm text-red-600" role="alert">
-                  {loadMoreError || copy.loadMore.errorMessage}
-                </p>
-                <button
-                  className="min-h-10 rounded-lg bg-blue-50 px-5 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                  onClick={handleLoadMore}
-                  type="button"
-                >
-                  {copy.loadMore.retryAction}
-                </button>
+          ) : errorMessage !== null ? (
+            <div
+              className="grid h-full place-items-center px-6 text-center text-sm text-red-600"
+              role="alert"
+            >
+              {errorMessage || copy.errorMessage}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="grid h-full place-items-center text-sm text-slate-500">
+              {copy.emptyMessage}
+            </div>
+          ) : (
+            <>
+              <div className="min-h-0 flex-1">
+                <WrongAnswerTable
+                  copy={copy.table}
+                  items={items}
+                  language={language}
+                />
               </div>
-            ) : pageInfo.hasNext ? (
-              <button
-                aria-label={copy.loadMore.ariaLabel(
-                  contentItems.length,
-                  pageInfo.totalElements,
-                )}
-                aria-live="polite"
-                className="mx-auto mt-4 flex min-h-10 items-center justify-center rounded-lg bg-blue-50 px-6 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:text-blue-400"
-                disabled={isLoadingMore}
-                onClick={handleLoadMore}
-                type="button"
-              >
-                {isLoadingMore
-                  ? copy.loadMore.loading
-                  : copy.loadMore.action}
-              </button>
-            ) : null}
-          </>
-        ) : (
-          <p
-            className="py-16 text-center text-sm text-slate-500"
-            role="status"
+              {(hasNext || loadMoreErrorMessage !== null) && (
+                <div className="shrink-0 border-t border-slate-200 px-4 py-2 text-center">
+                  {loadMoreErrorMessage !== null && (
+                    <p className="mb-2 text-xs text-red-600" role="alert">
+                      {loadMoreErrorMessage || copy.loadMore.errorMessage}
+                    </p>
+                  )}
+                  <button
+                    aria-label={copy.loadMore.ariaLabel(
+                      items.length,
+                      pageData?.totalElements ?? items.length,
+                    )}
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={isLoadingMore}
+                    onClick={loadMore}
+                    type="button"
+                  >
+                    {isLoadingMore
+                      ? copy.loadMore.loading
+                      : loadMoreErrorMessage !== null
+                        ? copy.loadMore.retryAction
+                        : copy.loadMore.action}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:w-[350px] xl:max-w-none xl:justify-self-end xl:self-end">
+          <WrongAnswerSummary
+            copy={copy.summary}
+            errorMessage={summaryErrorMessage}
+            isLoading={isSummaryLoading}
+            summary={summary}
+          />
+        </div>
+
+        <aside className="flex min-h-[360px] min-w-0 flex-col gap-7 xl:col-start-2 xl:row-start-2 xl:min-h-0">
+          <AccuracyDistribution
+            copy={copy.accuracyDistribution}
+            errorMessage={summaryErrorMessage}
+            isLoading={isSummaryLoading}
+            summary={summary}
+          />
+          {reviewErrorMessage !== null && (
+            <p className="text-center text-xs text-red-600" role="alert">
+              {reviewErrorMessage || copy.reviewAll.errorMessage}
+            </p>
+          )}
+          <button
+            className="mt-auto flex h-13 w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-blue-600 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={
+              !summary || summary.totalCount === 0 || isReviewStarting
+            }
+            onClick={startReview}
+            type="button"
           >
-            {copy.emptyMessage}
-          </p>
-        )}
+            <FiRefreshCw aria-hidden="true" className="size-5" />
+            {isReviewStarting
+              ? copy.reviewAll.loading
+              : copy.reviewAll.action}
+          </button>
+        </aside>
       </div>
     </section>
   )

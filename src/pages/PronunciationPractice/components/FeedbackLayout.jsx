@@ -4,7 +4,16 @@ import DetailedFeedback from './DetailedFeedback.jsx'
 import FeedbackActions from './FeedbackActions.jsx'
 import PitchComparisonChart from './PitchComparisonChart.jsx'
 
-function FeedbackLayout({ copy, content, feedback, pitchBounds, handleBack, handleRetry }) {
+function FeedbackLayout({
+  copy,
+  content,
+  feedback,
+  pitchBounds,
+  handleBack,
+  handleNext,
+  handleRetry,
+  hasNext,
+}) {
   return (
       <section aria-labelledby="feedback-title" className="flex h-full min-h-0 w-full flex-col bg-white pt-1">
         <header className="shrink-0">
@@ -31,7 +40,13 @@ function FeedbackLayout({ copy, content, feedback, pitchBounds, handleBack, hand
             <DetailedFeedback copy={copy} content={content} feedback={feedback} />
           </div>
 
-          <FeedbackActions copy={copy} handleBack={handleBack} handleRetry={handleRetry} />
+          <FeedbackActions
+            copy={copy}
+            handleBack={handleBack}
+            handleNext={handleNext}
+            handleRetry={handleRetry}
+            hasNext={hasNext}
+          />
         </div>
       </section>
   )
