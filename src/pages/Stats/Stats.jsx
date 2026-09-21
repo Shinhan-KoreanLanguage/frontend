@@ -20,9 +20,9 @@ function getErrorMessage(error, fallbackMessage) {
   return error?.message || fallbackMessage
 }
 
-function SummaryCard({ copy, count, error, icon: Icon, title, variant }) {
+function SummaryCard({ copy, count, error, icon: Icon, title, to, variant }) {
   return (
-    <article className="stats__summary-card">
+    <Link className="stats__summary-card" to={to}>
       <span
         aria-hidden="true"
         className={`stats__summary-icon stats__summary-icon--${variant}`}
@@ -45,7 +45,7 @@ function SummaryCard({ copy, count, error, icon: Icon, title, variant }) {
           </strong>
         )}
       </div>
-    </article>
+    </Link>
   )
 }
 
@@ -223,6 +223,7 @@ function Stats() {
               error={errors.summary}
               icon={FiBookOpen}
               title={copy.summary.wordTitle}
+              to="/learning/words?difficulty=BEGINNER&status=COMPLETED"
               variant="word"
             />
             <SummaryCard
@@ -231,6 +232,7 @@ function Stats() {
               error={errors.summary}
               icon={FiMessageSquare}
               title={copy.summary.sentenceTitle}
+              to="/learning/sentences?difficulty=BEGINNER&status=COMPLETED"
               variant="sentence"
             />
           </div>

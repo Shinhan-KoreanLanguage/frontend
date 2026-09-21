@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useOutletContext } from 'react-router'
+import { useOutletContext, useSearchParams } from 'react-router'
 import { getLearningContents } from '@/api/learningApi.js'
 import DifficultyTabs from '@/components/learning/DifficultyTabs.jsx'
 import LearningContentCard from '@/components/learning/LearningContentCard.jsx'
@@ -8,6 +8,7 @@ import { DEFAULT_LANGUAGE } from '@/localization/authTranslations.js'
 import { learningTranslations } from '@/localization/learningTranslations.js'
 
 const ALL_STATUSES = 'ALL'
+const DIFFICULTIES = new Set(['BEGINNER', 'INTERMEDIATE', 'ADVANCED'])
 const STATUS_DEFINITIONS = [
   { key: 'all', value: ALL_STATUSES },
   { key: 'unlearned', value: 'NOT_STARTED' },
@@ -16,8 +17,17 @@ const STATUS_DEFINITIONS = [
 ]
 
 function SentenceLearning() {
-  const [selectedDifficulty, setSelectedDifficulty] = useState('BEGINNER')
-  const [selectedStatus, setSelectedStatus] = useState(ALL_STATUSES)
+  const [searchParams] = useSearchParams()
+  const requestedDifficulty = searchParams.get('difficulty')
+  const requestedStatus = searchParams.get('status')
+  const [selectedDifficulty, setSelectedDifficulty] = useState(() =>
+    DIFFICULTIES.has(requestedDifficulty) ? requestedDifficulty : 'BEGINNER',
+  )
+  const [selectedStatus, setSelectedStatus] = useState(() =>
+    STATUS_DEFINITIONS.some(({ value }) => value === requestedStatus)
+      ? requestedStatus
+      : ALL_STATUSES,
+  )
   const [contentItems, setContentItems] = useState([])
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setIsLoading] = useState(true)
