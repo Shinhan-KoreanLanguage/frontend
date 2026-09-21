@@ -128,7 +128,7 @@ export async function statsLoader({ request }) {
       learningProgress: canCreateProgress
         ? createLearningProgress(completion, wrongAnswers)
         : EMPTY_PROGRESS,
-      mostIncorrect: wrongAnswers ? wrongAnswers.slice(0, 6) : [],
+      mostIncorrect: wrongAnswers ? wrongAnswers.slice(0, 10) : [],
     },
     errors: {
       summary: getResultError(summaryResult),
