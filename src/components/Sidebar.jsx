@@ -1,19 +1,29 @@
+import {
+  LuBookOpen,
+  LuChartNoAxesColumnIncreasing,
+  LuClipboardList,
+  LuGamepad2,
+  LuGlobe,
+  LuHouse,
+} from 'react-icons/lu'
 import { NavLink } from 'react-router'
 import './Sidebar.css'
 
 const MENU_ITEMS = [
-  { id: 'home', icon: '🏠', path: '/home' },
-  { id: 'study', icon: '📖', path: '/learning' },
-  { id: 'culture', icon: '🌐', path: '/learning/culture' },
-  { id: 'game', icon: '🎮', path: '/game' },
-  { id: 'wrongNotes', icon: '📝', path: '/wrong-answers' },
-  { id: 'statistics', icon: '📊', path: '/stats' },
+  { id: 'home', Icon: LuHouse, path: '/home' },
+  { id: 'study', Icon: LuBookOpen, path: '/learning' },
+  { id: 'culture', Icon: LuGlobe, path: '/learning/culture' },
+  { id: 'game', Icon: LuGamepad2, path: '/game' },
+  { id: 'wrongNotes', Icon: LuClipboardList, path: '/wrong-answers' },
+  { id: 'statistics', Icon: LuChartNoAxesColumnIncreasing, path: '/stats' },
 ]
 
 function MenuItemContent({ copy, item }) {
+  const { Icon } = item
+
   return (
     <>
-      <span aria-hidden="true" className="sidebar-icon">{item.icon}</span>
+      <Icon aria-hidden="true" className="sidebar-icon" />
       <span>{copy.menu[item.id]}</span>
       {item.isReady === false && <span className="sidebar-status">{copy.ready}</span>}
     </>

@@ -40,7 +40,7 @@ function AttendanceGrid({ attendanceMonths, copy }) {
         {attendanceData.map(({ date, isAttended }) => (
           <div
             key={date}
-            className={`w-3 h-3 rounded-sm transition-colors ${
+            className={`attendance-grid-cell rounded-sm transition-colors ${
               isAttended ? 'bg-[#2B6DFD]' : 'bg-gray-100'
             }`}
             aria-label={copy.dayAria(date, isAttended)}

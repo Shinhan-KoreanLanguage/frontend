@@ -1,9 +1,17 @@
 import { Link } from 'react-router'
 
 function CategoryGrid({ categories, copy }) {
+  const iconStyles = {
+    blue: 'bg-blue-50 text-[#2f78ff]',
+    green: 'bg-emerald-50 text-[#17b967]',
+    orange: 'bg-orange-50 text-orange-500',
+    purple: 'bg-violet-50 text-violet-500',
+  }
+
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {categories.map((item) => {
+        const { Icon } = item
         const CardElement = item.isReady === false ? 'button' : Link
         const navigationProps = item.isReady === false
           ? { disabled: true, type: 'button' }
@@ -16,8 +24,8 @@ function CategoryGrid({ categories, copy }) {
             key={item.path}
             {...navigationProps}
           >
-            <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-blue-50 text-xl text-blue-500 transition-colors group-hover:bg-blue-500 group-hover:text-white">
-              {item.icon}
+            <span aria-hidden="true" className={`flex size-14 items-center justify-center rounded-full transition-colors ${iconStyles[item.variant]}`}>
+              <Icon className="size-7" focusable="false" />
             </span>
             <span className="space-y-1">
               <span className="block text-sm font-bold text-gray-800">

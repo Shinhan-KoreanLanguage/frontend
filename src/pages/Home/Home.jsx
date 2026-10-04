@@ -1,4 +1,11 @@
 import { useLoaderData } from 'react-router'
+import {
+  LuBookOpen,
+  LuMapPin,
+  LuMessageCircle,
+  LuMessageSquare,
+  LuSparkles,
+} from 'react-icons/lu'
 import AttendanceGrid from './components/AttendanceGrid.jsx'
 import CategoryGrid from './components/CategoryGrid.jsx'
 import LearningStats from './components/LearningStats.jsx'
@@ -7,11 +14,11 @@ import useHomeCopy from './useHomeCopy.js'
 import './Home.css'
 
 const CATEGORY_DEFINITIONS = [
-  { id: 'words', icon: '📖', path: '/learning/words' },
-  { id: 'sentences', icon: '💬', path: '/learning/sentences' },
-  { id: 'travel', icon: '⚪', path: '/learning/culture/travel' },
-  { id: 'culture', icon: '⚪', path: '/learning/culture/k-culture' },
-  { id: 'newWord', icon: '⚪', path: '/learning/culture/slang' },
+  { id: 'words', Icon: LuBookOpen, path: '/learning/words', variant: 'blue' },
+  { id: 'sentences', Icon: LuMessageSquare, path: '/learning/sentences', variant: 'green' },
+  { id: 'travel', Icon: LuMapPin, path: '/learning/culture/travel', variant: 'green' },
+  { id: 'culture', Icon: LuSparkles, path: '/learning/culture/k-culture', variant: 'purple' },
+  { id: 'newWord', Icon: LuMessageCircle, path: '/learning/culture/slang', variant: 'orange' },
 ]
 
 export function HomeContent({ attendanceMonths, copy, learningStats }) {
