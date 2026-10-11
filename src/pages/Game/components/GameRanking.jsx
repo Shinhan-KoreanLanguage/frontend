@@ -24,16 +24,16 @@ function GameRanking({ copy, embedded = false, error, isLoading, rankings }) {
   return (
     <section
       aria-labelledby="ranking-title"
-      className={`flex min-h-0 flex-1 flex-col bg-white p-3 ${embedded ? '' : 'rounded-lg border border-slate-200'}`}
+      className={`flex min-h-0 flex-1 flex-col bg-white p-4 ${embedded ? '' : 'rounded-2xl border border-slate-200'}`}
     >
       <h2
-        className="flex items-center gap-2 border-b border-slate-100 pb-2.5 text-sm font-bold text-slate-950"
+        className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 text-sm font-bold text-slate-950"
         id="ranking-title"
       >
         <LuTrophy aria-hidden className="text-amber-500" size={17} />
         {copy.ranking}
       </h2>
-      <div className="mt-1 min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1.5 [scrollbar-color:#CBD5E1_transparent] [scrollbar-width:thin]">
         {isLoading && <p className="py-7 text-center text-xs text-slate-500">{copy.loading}</p>}
         {!isLoading && error && <p className="py-7 text-center text-xs text-red-600">{error}</p>}
         {!isLoading && !error && rankings.length === 0 && (
@@ -46,8 +46,8 @@ function GameRanking({ copy, embedded = false, error, isLoading, rankings }) {
           if (!isTied) {
             const [item] = group.items
             return (
-              <div className="grid min-h-8 grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-50 py-1.5 last:border-0" key={`${item.rank}-${item.nickname}`}>
-                <span className={`grid size-5 place-items-center rounded-full text-[10px] font-bold ${rankClass}`}>{group.displayRank}</span>
+              <div className="grid min-h-9 grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-100 px-1 py-2 last:border-0" key={`${item.rank}-${item.nickname}`}>
+                <span className={`grid size-6 place-items-center rounded-full text-[10px] font-bold ${rankClass}`}>{group.displayRank}</span>
                 <span className="truncate text-xs font-medium text-slate-700">{item.nickname}</span>
                 <span className="text-xs font-bold text-blue-600">{item.bestScore} {copy.points}</span>
               </div>
@@ -55,9 +55,9 @@ function GameRanking({ copy, embedded = false, error, isLoading, rankings }) {
           }
 
           return (
-            <div className="my-1.5 rounded-lg bg-slate-100 p-2" key={`tie-${group.displayRank}-${group.score}`}>
-              <div className="flex items-center gap-2 pb-1.5 text-[10px] font-bold text-slate-600">
-                <span className={`grid size-5 place-items-center rounded-full ${rankClass}`}>{group.displayRank}</span>
+            <div className="my-2 rounded-xl bg-slate-100 p-2.5" key={`tie-${group.displayRank}-${group.score}`}>
+              <div className="flex items-center gap-2 pb-2 text-[10px] font-bold text-slate-600">
+                <span className={`grid size-6 place-items-center rounded-full ${rankClass}`}>{group.displayRank}</span>
                 <span>{copy.tiedRank} {group.displayRank}{copy.rankUnit}</span>
               </div>
               <div className="divide-y divide-slate-200">

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import learningCharacter from '@/assets/images/home-learning-character.png'
+import learningCharacter from '@/assets/images/home-learning-character-hanbok-v2.png'
 
 function StartBanner({ copy }) {
   return (
