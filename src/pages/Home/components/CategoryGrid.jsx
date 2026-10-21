@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { LuBookMarked, LuCompass } from 'react-icons/lu'
 
 function CategoryGrid({ categories, copy }) {
   const iconStyles = {
@@ -8,37 +9,79 @@ function CategoryGrid({ categories, copy }) {
     purple: 'bg-violet-50 text-violet-500',
   }
 
+  const categoryGroups = [
+    {
+      id: 'language',
+      Icon: LuBookMarked,
+      items: categories.slice(0, 2),
+      ...copy.groups.language,
+    },
+    {
+      id: 'culture',
+      Icon: LuCompass,
+      items: categories.slice(2),
+      ...copy.groups.culture,
+    },
+  ]
+
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      {categories.map((item) => {
-        const { Icon } = item
-        const CardElement = item.isReady === false ? 'button' : Link
-        const navigationProps = item.isReady === false
-          ? { disabled: true, type: 'button' }
-          : { to: item.path }
+    <div className="category-groups">
+      {categoryGroups.map((group) => {
+        const { Icon: GroupIcon } = group
 
         return (
-          <CardElement
-            aria-label={item.isReady === false ? copy.readyAria(item.title) : undefined}
-            className={`category-card group flex min-h-[176px] flex-col items-center justify-between rounded-[16px] border border-gray-100 bg-white p-4 text-center shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:min-h-[190px] xl:h-[208px]${item.isReady === false ? ' category-card--disabled' : ''}`}
-            key={item.path}
-            {...navigationProps}
+          <section
+            aria-labelledby={`category-group-${group.id}`}
+            className={`category-group category-group--${group.id}`}
+            key={group.id}
           >
-            <span aria-hidden="true" className={`flex size-14 items-center justify-center rounded-full transition-colors ${iconStyles[item.variant]}`}>
-              <Icon className="size-7" focusable="false" />
-            </span>
-            <span className="space-y-1">
-              <span className="block text-sm font-bold text-gray-800">
-                {item.title}
+            <header className="category-group__header">
+              <span aria-hidden="true" className="category-group__icon">
+                <GroupIcon focusable="false" />
               </span>
-              <span className="block text-[11px] leading-tight text-gray-400">
-                {item.description}
+              <span>
+                <span className="category-group__eyebrow">{group.eyebrow}</span>
+                <h2 className="category-group__title" id={`category-group-${group.id}`}>
+                  {group.title}
+                </h2>
+                <p className="category-group__description">{group.description}</p>
               </span>
-            </span>
-            <span aria-hidden="true" className="text-sm font-semibold text-blue-500 transition-transform group-hover:translate-x-1">
-              {item.isReady === false ? copy.ready : '→'}
-            </span>
-          </CardElement>
+            </header>
+
+            <div className="category-group__cards">
+              {group.items.map((item) => {
+                const { Icon } = item
+                const CardElement = item.isReady === false ? 'button' : Link
+                const navigationProps = item.isReady === false
+                  ? { disabled: true, type: 'button' }
+                  : { to: item.path }
+
+                return (
+                  <CardElement
+                    aria-label={item.isReady === false ? copy.readyAria(item.title) : undefined}
+                    className={`category-card category-card--${item.variant} group${item.isReady === false ? ' category-card--disabled' : ''}`}
+                    key={item.path}
+                    {...navigationProps}
+                  >
+                    <span className="category-card__top">
+                      <span aria-hidden="true" className={`category-card__icon ${iconStyles[item.variant]}`}>
+                        <Icon focusable="false" />
+                      </span>
+                      <span aria-hidden="true" className="category-card__arrow">
+                        {item.isReady === false ? '···' : '→'}
+                      </span>
+                    </span>
+                    <span>
+                      <span className="category-card__title">{item.title}</span>
+                      <span className="category-card__description">
+                        {item.description}
+                      </span>
+                    </span>
+                  </CardElement>
+                )
+              })}
+            </div>
+          </section>
         )
       })}
     </div>
