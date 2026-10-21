@@ -76,7 +76,7 @@ function isValidWrongAnswerSummary(summary) {
 export async function getWrongAnswers(
   {
     tab = 'ALL',
-    solved = false,
+    solved,
     categoryId,
     difficulty,
     keyword,

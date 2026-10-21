@@ -1,6 +1,10 @@
 import { FiChevronDown, FiSearch } from 'react-icons/fi'
 
-const TAB_OPTIONS = ['ALL', 'WORD', 'SENTENCE']
+const STATUS_OPTIONS = [
+  { key: 'ALL', value: undefined },
+  { key: 'UNSOLVED', value: false },
+  { key: 'SOLVED', value: true },
+]
 const CATEGORY_OPTIONS = [
   { value: '', copyKey: 'all' },
   { value: '1', copyKey: 'word' },
@@ -15,10 +19,14 @@ const SORT_OPTIONS = [
   'wrongCount,desc',
   'lastAccuracy,asc',
 ]
-const TAB_COUNT_KEYS = {
-  ALL: 'totalCount',
-  WORD: 'wordCount',
-  SENTENCE: 'sentenceCount',
+function getStatusCount(summary, status) {
+  if (!summary) return null
+  if (status === 'SOLVED') return summary.solvedCount
+  if (status === 'UNSOLVED') {
+    return Math.max(summary.totalCount - summary.solvedCount, 0)
+  }
+
+  return summary.totalCount
 }
 
 function WrongAnswerControls({ copy, filters, onChange, summary }) {
@@ -37,8 +45,9 @@ function WrongAnswerControls({ copy, filters, onChange, summary }) {
         aria-label={copy.tabs.ariaLabel}
         className="grid min-h-12 w-full max-w-[450px] grid-cols-3 overflow-hidden rounded-xl border border-slate-200 bg-white"
       >
-        {TAB_OPTIONS.map((tab) => {
-          const isSelected = filters.tab === tab
+        {STATUS_OPTIONS.map((status) => {
+          const isSelected = filters.solved === status.value
+          const count = getStatusCount(summary, status.key)
 
           return (
             <button
@@ -48,13 +57,13 @@ function WrongAnswerControls({ copy, filters, onChange, summary }) {
                   ? 'bg-blue-600 text-white'
                   : 'text-slate-700 hover:bg-slate-50'
               }`}
-              key={tab}
-              onClick={() => onChange('tab', tab)}
+              key={status.key}
+              onClick={() => onChange('solved', status.value)}
               type="button"
             >
               <span className="text-base font-bold">
-                {copy.tabs[tab]}
-                {summary ? ` (${summary[TAB_COUNT_KEYS[tab]]})` : ''}
+                {copy.tabs[status.key]}
+                {count !== null ? ` (${count})` : ''}
               </span>
             </button>
           )
