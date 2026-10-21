@@ -12,7 +12,7 @@ import useWrongAnswerReview from './hooks/useWrongAnswerReview.js'
 import useWrongAnswerSummary from './hooks/useWrongAnswerSummary.js'
 
 const INITIAL_FILTERS = {
-  tab: 'ALL',
+  solved: undefined,
   categoryId: '',
   difficulty: '',
   keyword: '',

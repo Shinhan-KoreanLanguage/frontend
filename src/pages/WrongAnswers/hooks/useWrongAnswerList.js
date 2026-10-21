@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getWrongAnswers } from '@/api/wrongAnswerApi.js'
 
 function useWrongAnswerList({
-  tab = 'ALL',
+  solved,
   categoryId = '',
   difficulty = '',
   keyword = '',
@@ -27,7 +27,7 @@ function useWrongAnswerList({
 
       try {
         const data = await getWrongAnswers(
-          { tab, categoryId, difficulty, keyword, sort },
+          { solved, categoryId, difficulty, keyword, sort },
           { signal: controller.signal },
         )
 
@@ -52,7 +52,7 @@ function useWrongAnswerList({
       controller.abort()
       loadMoreControllerRef.current?.abort()
     }
-  }, [categoryId, difficulty, keyword, sort, tab])
+  }, [categoryId, difficulty, keyword, solved, sort])
 
   const loadMore = useCallback(async () => {
     if (!pageData?.hasNext || isLoadingMore) return
@@ -66,7 +66,7 @@ function useWrongAnswerList({
     try {
       const nextPage = await getWrongAnswers(
         {
-          tab,
+          solved,
           categoryId,
           difficulty,
           keyword,
@@ -98,7 +98,7 @@ function useWrongAnswerList({
     } finally {
       if (!controller.signal.aborted) setIsLoadingMore(false)
     }
-  }, [categoryId, difficulty, isLoadingMore, keyword, pageData, sort, tab])
+  }, [categoryId, difficulty, isLoadingMore, keyword, pageData, solved, sort])
 
   return {
     items: pageData?.content ?? [],

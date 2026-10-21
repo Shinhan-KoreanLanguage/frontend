@@ -13,10 +13,10 @@ export const wrongAnswerTranslations = {
       action: '검색',
     },
     tabs: {
-      ariaLabel: '오답 유형 선택',
-      ALL: '전체',
-      WORD: '단어',
-      SENTENCE: '문장',
+      ariaLabel: '오답 해결 상태 선택',
+      ALL: '전체 오답',
+      UNSOLVED: '재학습 필요',
+      SOLVED: '복습 완료',
     },
     filters: {
       categoryLabel: '카테고리 선택',
@@ -117,10 +117,10 @@ export const wrongAnswerTranslations = {
       action: 'Search',
     },
     tabs: {
-      ariaLabel: 'Select mistake type',
-      ALL: 'All',
-      WORD: 'Words',
-      SENTENCE: 'Sentences',
+      ariaLabel: 'Select mistake status',
+      ALL: 'All mistakes',
+      UNSOLVED: 'Needs review',
+      SOLVED: 'Reviewed',
     },
     filters: {
       categoryLabel: 'Select category',
@@ -221,10 +221,10 @@ export const wrongAnswerTranslations = {
       action: '検索',
     },
     tabs: {
-      ariaLabel: '間違いの種類を選択',
-      ALL: 'すべて',
-      WORD: '単語',
-      SENTENCE: '文章',
+      ariaLabel: '間違いの解決状態を選択',
+      ALL: 'すべての間違い',
+      UNSOLVED: '復習が必要',
+      SOLVED: '復習完了',
     },
     filters: {
       categoryLabel: 'カテゴリーを選択',
@@ -324,10 +324,10 @@ export const wrongAnswerTranslations = {
       action: '搜索',
     },
     tabs: {
-      ariaLabel: '选择错题类型',
-      ALL: '全部',
-      WORD: '单词',
-      SENTENCE: '句子',
+      ariaLabel: '选择错题解决状态',
+      ALL: '全部错题',
+      UNSOLVED: '需要复习',
+      SOLVED: '复习完成',
     },
     filters: {
       categoryLabel: '选择分类',
