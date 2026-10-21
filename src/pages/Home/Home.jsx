@@ -24,7 +24,7 @@ const CATEGORY_DEFINITIONS = [
 export function HomeContent({ attendanceMonths, copy, learningStats }) {
   const categories = CATEGORY_DEFINITIONS.map((category) => ({
     ...category,
-    description: copy.categories.description,
+    description: copy.categories.descriptions[category.id],
     title: copy.categories.titles[category.id],
   }))
 

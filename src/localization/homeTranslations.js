@@ -19,7 +19,25 @@ export const homeTranslations = {
       dayTitle: (date, isAttended) => `${date} ${isAttended ? '(출석 완료)' : '(미출석)'}`,
     },
     categories: {
-      description: '단계별 발음과 단어를 연습해보세요',
+      groups: {
+        language: {
+          eyebrow: 'Korean Basics',
+          title: '한국어 기초 다지기',
+          description: '단어에서 문장까지, 말하기의 기본을 쌓아요.',
+        },
+        culture: {
+          eyebrow: 'Real-life Korean',
+          title: '실전 한국어 익히기',
+          description: '여행과 문화 속 살아 있는 표현을 만나요.',
+        },
+      },
+      descriptions: {
+        words: '자주 쓰는 단어의 뜻과 발음을 익혀요.',
+        sentences: '문장 속 억양과 자연스러운 표현을 연습해요.',
+        travel: '여행에서 바로 쓰는 상황별 회화를 배워요.',
+        culture: '콘텐츠로 만나는 한국 문화 표현을 익혀요.',
+        newWord: '요즘 자주 쓰는 신조어와 맥락을 배워요.',
+      },
       ready: '준비 중',
       readyAria: (title) => `${title} (준비 중)`,
       titles: {
@@ -51,7 +69,25 @@ export const homeTranslations = {
       dayTitle: (date, isAttended) => `${date} (${isAttended ? 'attended' : 'not attended'})`,
     },
     categories: {
-      description: 'Practice pronunciation and vocabulary step by step.',
+      groups: {
+        language: {
+          eyebrow: 'Korean Basics',
+          title: 'Build your Korean foundation',
+          description: 'Grow from essential words to natural sentences.',
+        },
+        culture: {
+          eyebrow: 'Real-life Korean',
+          title: 'Learn Korean for real life',
+          description: 'Meet useful expressions from travel and culture.',
+        },
+      },
+      descriptions: {
+        words: 'Learn the meaning and pronunciation of useful words.',
+        sentences: 'Practice natural expressions, rhythm, and intonation.',
+        travel: 'Learn situational phrases you can use while traveling.',
+        culture: 'Discover Korean expressions through cultural content.',
+        newWord: 'Learn trending slang and when people actually use it.',
+      },
       ready: 'Coming soon',
       readyAria: (title) => `${title} (coming soon)`,
       titles: {
@@ -83,7 +119,25 @@ export const homeTranslations = {
       dayTitle: (date, isAttended) => `${date} ${isAttended ? '(出席済み)' : '(未出席)'}`,
     },
     categories: {
-      description: '発音と単語を段階別に練習しましょう。',
+      groups: {
+        language: {
+          eyebrow: 'Korean Basics',
+          title: '韓国語の基礎を固める',
+          description: '単語から文まで、話すための基礎を築きます。',
+        },
+        culture: {
+          eyebrow: 'Real-life Korean',
+          title: '実践韓国語を学ぶ',
+          description: '旅行と文化の中で使われる表現を学びます。',
+        },
+      },
+      descriptions: {
+        words: 'よく使う単語の意味と発音を学びます。',
+        sentences: '文のリズムと自然な表現を練習します。',
+        travel: '旅行ですぐ使える場面別会話を学びます。',
+        culture: '韓国文化のコンテンツから表現を学びます。',
+        newWord: '最近よく使われる新語と文脈を学びます。',
+      },
       ready: '準備中',
       readyAria: (title) => `${title} (準備中)`,
       titles: {
@@ -115,7 +169,25 @@ export const homeTranslations = {
       dayTitle: (date, isAttended) => `${date} ${isAttended ? '(已签到)' : '(未签到)'}`,
     },
     categories: {
-      description: '分阶段练习发音和单词。',
+      groups: {
+        language: {
+          eyebrow: 'Korean Basics',
+          title: '打好韩语基础',
+          description: '从单词到句子，逐步培养口语基础。',
+        },
+        culture: {
+          eyebrow: 'Real-life Korean',
+          title: '学习实用韩语',
+          description: '学习旅行与文化中鲜活的韩语表达。',
+        },
+      },
+      descriptions: {
+        words: '学习常用单词的含义和发音。',
+        sentences: '练习句子的语调和自然表达。',
+        travel: '学习旅行中可以直接使用的情景会话。',
+        culture: '通过内容学习韩国文化表达。',
+        newWord: '学习最近常用的新词及其语境。',
+      },
       ready: '敬请期待',
       readyAria: (title) => `${title} (敬请期待)`,
       titles: {
